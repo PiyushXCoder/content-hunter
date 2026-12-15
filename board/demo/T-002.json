@@ -1,0 +1,111 @@
+{
+  "id": "T-002",
+  "title": "Is a $100 grinder good enough for espresso?",
+  "viewer": "Budget buyer comparing first setups",
+  "trigger": "About to buy a machine and asking where to save money",
+  "niche": "Home espresso",
+  "format": "long",
+  "status": "new",
+  "created": "2026-12-03T10:00:00Z",
+  "summary": "People ask this weekly; answers are scattered across forum threads and old reviews.",
+  "gate": {
+    "profile": true,
+    "specific_viewer": true,
+    "can_make": null,
+    "fresh_angle": true
+  },
+  "updated": "2026-12-03T10:00:00Z",
+  "score": {
+    "rows": [
+      {
+        "criterion": "Proven demand",
+        "score": 4,
+        "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Search pull",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Viewer want",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Gap in existing videos",
+        "score": 3,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "My edge",
+        "score": 2,
+        "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Producibility",
+        "score": 3,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Packaging",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Series potential",
+        "score": 3,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Shelf life",
+        "score": 3,
+        "weight": 1,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Monetization",
+        "score": 4,
+        "weight": 1,
+        "reason": "Illustrative demo reason."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "quote": "I tested a $100 grinder against a $700 one (blind)",
+      "url": "https://www.youtube.com/results?search_query=100%20grinder%20vs%20700%20grinder%20espresso",
+      "date": "2026-11-20",
+      "type": "outlier",
+      "org": "Bean Lab",
+      "who": "YouTube video",
+      "metrics": {
+        "views": 260000,
+        "subs": 38000,
+        "ratio": 6.8,
+        "ratio_basis": "subs",
+        "age_days": 300
+      }
+    },
+    {
+      "quote": "Is the $100 grinder good enough or am I wasting money?",
+      "url": "https://www.reddit.com/r/espresso/search/?q=cheap%20grinder",
+      "date": "2026-11-20",
+      "type": "request",
+      "org": "r/espresso",
+      "who": "viewer",
+      "metrics": {
+        "upvotes": 188
+      }
+    }
+  ],
+  "notes": []
+}

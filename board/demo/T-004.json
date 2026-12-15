@@ -1,0 +1,110 @@
+{
+  "id": "T-004",
+  "title": "What actually happens to an espresso machine you never descale",
+  "viewer": "Owner of a 1–3 year old machine",
+  "trigger": "Machine is slower or louder than when new",
+  "niche": "Home espresso",
+  "format": "long",
+  "status": "new",
+  "created": "2026-12-05T10:00:00Z",
+  "gate": {
+    "profile": true,
+    "specific_viewer": true,
+    "can_make": false,
+    "fresh_angle": null
+  },
+  "updated": "2026-12-05T10:00:00Z",
+  "score": {
+    "rows": [
+      {
+        "criterion": "Proven demand",
+        "score": 4,
+        "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Search pull",
+        "score": 3,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Viewer want",
+        "score": 3,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Gap in existing videos",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "My edge",
+        "score": 2,
+        "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Producibility",
+        "score": 2,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Packaging",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Series potential",
+        "score": 2,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Shelf life",
+        "score": 4,
+        "weight": 1,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Monetization",
+        "score": 3,
+        "weight": 1,
+        "reason": "Illustrative demo reason."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "quote": "I opened a machine that was never descaled in 5 years",
+      "url": "https://www.youtube.com/results?search_query=never%20descaled%20espresso%20machine%20opened",
+      "date": "2026-11-20",
+      "type": "outlier",
+      "org": "Fix It Coffee",
+      "who": "YouTube video",
+      "metrics": {
+        "views": 890000,
+        "subs": 120000,
+        "ratio": 7.4,
+        "ratio_basis": "subs",
+        "age_days": 420
+      }
+    },
+    {
+      "quote": "Do I really need to descale if I use filtered water?",
+      "url": "https://www.reddit.com/r/espresso/search/?q=descale%20filtered%20water",
+      "date": "2026-11-20",
+      "type": "request",
+      "org": "r/espresso",
+      "who": "viewer",
+      "metrics": {
+        "upvotes": 64
+      }
+    }
+  ],
+  "notes": []
+}

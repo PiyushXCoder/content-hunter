@@ -1,0 +1,97 @@
+{
+  "id": "T-005",
+  "title": "Every espresso machine under $500 compared",
+  "viewer": "First-time buyer",
+  "niche": "Home espresso",
+  "format": "series",
+  "status": "killed",
+  "created": "2026-12-05T12:00:00Z",
+  "summary": "Crowded by large review channels with review units; impossible to produce without buying a dozen machines.",
+  "gate": {
+    "profile": true,
+    "specific_viewer": true,
+    "can_make": false,
+    "fresh_angle": false
+  },
+  "verdict": {
+    "call": "drop",
+    "reason": "Crowded and beyond capacity: a dozen review units and many recent, well-made comparisons.",
+    "next": "Revisit only as a single \"what I would buy\" opinion video."
+  },
+  "updated": "2026-12-05T12:00:00Z",
+  "score": {
+    "rows": [
+      {
+        "criterion": "Proven demand",
+        "score": 3,
+        "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Search pull",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Viewer want",
+        "score": 3,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Gap in existing videos",
+        "score": 1,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "My edge",
+        "score": 1,
+        "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Producibility",
+        "score": 1,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Packaging",
+        "score": 3,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Series potential",
+        "score": 3,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Shelf life",
+        "score": 2,
+        "weight": 1,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Monetization",
+        "score": 4,
+        "weight": 1,
+        "reason": "Illustrative demo reason."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "quote": "Best espresso machines under $500 (2026)",
+      "url": "https://www.youtube.com/results?search_query=best%20espresso%20machine%20under%20500",
+      "date": "2026-11-20",
+      "type": "search",
+      "org": "YouTube search",
+      "who": "autocomplete"
+    }
+  ],
+  "notes": []
+}

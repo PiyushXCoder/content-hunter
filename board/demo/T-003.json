@@ -1,0 +1,136 @@
+{
+  "id": "T-003",
+  "title": "Steam milk for latte art: the one sound to listen for",
+  "viewer": "Home barista who can pull a shot but can't texture milk",
+  "trigger": "Big bubbles and flat foam every morning",
+  "niche": "Home espresso",
+  "format": "short",
+  "status": "scripted",
+  "created": "2026-12-04T10:00:00Z",
+  "angle": "Audio first: hear the right paper-tearing sound in under 30 seconds.",
+  "gate": {
+    "profile": true,
+    "specific_viewer": true,
+    "can_make": true,
+    "fresh_angle": true
+  },
+  "packaging": {
+    "titles": [
+      "Listen for THIS sound when steaming milk",
+      "Your milk is screaming. Here's why."
+    ],
+    "thumbnails": [
+      "Pitcher with sound-wave graphic; text: \"LISTEN\""
+    ],
+    "hook": "Close your eyes. This is the sound you want."
+  },
+  "outline": [
+    "Hook: the right sound, eyes closed",
+    "Beat 1: wrong sound (screech)",
+    "Beat 2: right sound (paper tearing)",
+    "Payoff: pour",
+    "Loop: back to the sound"
+  ],
+  "updated": "2026-12-04T10:00:00Z",
+  "score": {
+    "rows": [
+      {
+        "criterion": "Proven demand",
+        "score": 4,
+        "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Search pull",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Viewer want",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Gap in existing videos",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "My edge",
+        "score": 3,
+        "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Producibility",
+        "score": 5,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Packaging",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Series potential",
+        "score": 3,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Shelf life",
+        "score": 4,
+        "weight": 1,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Monetization",
+        "score": 2,
+        "weight": 1,
+        "reason": "Illustrative demo reason."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "quote": "The sound of perfectly steamed milk",
+      "url": "https://www.youtube.com/results?search_query=sound%20of%20perfectly%20steamed%20milk",
+      "date": "2026-11-20",
+      "type": "outlier",
+      "org": "Cafe Shorts",
+      "who": "YouTube video",
+      "metrics": {
+        "views": 3100000,
+        "subs": 210000,
+        "ratio": 14.8,
+        "ratio_basis": "subs",
+        "age_days": 60
+      }
+    },
+    {
+      "quote": "how to steam milk · how to steam milk for latte art · how to steam milk without a wand",
+      "url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=how%20to%20steam%20milk",
+      "date": "2026-11-20",
+      "type": "search",
+      "org": "YouTube autocomplete",
+      "who": "autocomplete"
+    },
+    {
+      "quote": "Nobody explains what it should SOUND like. I can't see my pitcher while I steam.",
+      "url": "https://www.reddit.com/r/espresso/search/?q=steam%20sound",
+      "date": "2026-11-20",
+      "type": "gap",
+      "org": "r/espresso",
+      "who": "viewer",
+      "metrics": {
+        "upvotes": 97
+      }
+    }
+  ],
+  "notes": []
+}

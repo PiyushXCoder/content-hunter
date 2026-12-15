@@ -1,0 +1,214 @@
+{
+  "id": "T-001",
+  "title": "Why your espresso tastes sour, and how to fix it by taste instead of numbers",
+  "viewer": "New home espresso owner, first month",
+  "trigger": "Shots taste sour after following a recipe exactly",
+  "niche": "Home espresso",
+  "format": "long",
+  "status": "researched",
+  "created": "2026-12-02T10:00:00Z",
+  "angle": "Taste-first dial-in: one change per shot, judged by flavour, filmed side by side.",
+  "summary": "New owners follow ratios and timers, still pull sour shots, and the popular videos explain extraction theory instead of what to do next.",
+  "why_now": "Evergreen; holiday machine purchases bring a new wave every December.",
+  "next_step": "Package: pick a title and thumbnail, then outline.",
+  "gate": {
+    "profile": true,
+    "specific_viewer": true,
+    "can_make": true,
+    "fresh_angle": true
+  },
+  "existing": {
+    "level": "contested",
+    "summary": "Big channels cover theory well; nobody does a short, taste-first walkthrough.",
+    "videos": [
+      {
+        "title": "The ultimate espresso dial-in guide",
+        "url": "https://www.youtube.com/results?search_query=ultimate%20espresso%20dial%20in%20guide",
+        "channel": "Large Coffee Channel",
+        "views": 2100000,
+        "subs": 1900000,
+        "published": "2021-03-11",
+        "gap": "27 minutes; theory before practice"
+      },
+      {
+        "title": "Sour vs bitter espresso explained",
+        "url": "https://www.youtube.com/results?search_query=sour%20vs%20bitter%20espresso",
+        "channel": "Mid Coffee Channel",
+        "views": 380000,
+        "subs": 240000,
+        "published": "2023-08-02",
+        "gap": "No side-by-side tasting"
+      }
+    ]
+  },
+  "demand": {
+    "summary": "≈ 25k views in 28 days on this channel",
+    "inputs": [
+      {
+        "name": "Channel median (last 10)",
+        "value": "6,000",
+        "basis": "measured"
+      },
+      {
+        "name": "Topic multiplier from outliers",
+        "value": "≈ 4×",
+        "basis": "assumed"
+      }
+    ]
+  },
+  "packaging": {
+    "titles": [
+      "Sour espresso? Change this one thing first",
+      "I pulled 12 sour shots so you don't have to",
+      "Stop reading ratios. Taste your espresso like this.",
+      "Sour espresso is not your beans' fault"
+    ],
+    "thumbnails": [
+      "Grimacing face beside a shot glass; text: \"SOUR?\"",
+      "Two shots side by side, one with a red X; text: \"1 CHANGE\"",
+      "Grinder dial close-up with an arrow; no text"
+    ],
+    "hook": "Your shot is sour, and the recipe says you did everything right. In the next eight minutes we fix it with one change at a time, and you'll taste each one with me."
+  },
+  "outline": [
+    "Promise: fix sour shots in three tastings",
+    "Hook: sour shot, recipe followed exactly",
+    "Beat 1: what sour actually tastes like (vs bitter)",
+    "Beat 2: grind finer, taste",
+    "Beat 3: longer ratio, taste",
+    "Beat 4: hotter water, taste",
+    "Payoff: the order to try things in",
+    "Next video: bitter shots"
+  ],
+  "verdict": {
+    "call": "make",
+    "reason": "Strong outliers, constant search and a clear gap for a short, practical, taste-first video. Fits a talking-head-plus-close-ups workflow.",
+    "next": "Pick the title and thumbnail pair, then film the side-by-side tastings.",
+    "at": "2026-12-06T12:00:00Z"
+  },
+  "open_questions": [
+    "Can you film 12 shots in one session with consistent light?",
+    "Which beans are easy for viewers to buy?"
+  ],
+  "updated": "2026-12-02T10:00:00Z",
+  "score": {
+    "rows": [
+      {
+        "criterion": "Proven demand",
+        "score": 5,
+        "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Search pull",
+        "score": 5,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Viewer want",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Gap in existing videos",
+        "score": 3,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "My edge",
+        "score": 4,
+        "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Producibility",
+        "score": 5,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Packaging",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Series potential",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Shelf life",
+        "score": 4,
+        "weight": 1,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Monetization",
+        "score": 3,
+        "weight": 1,
+        "reason": "Illustrative demo reason."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "quote": "Why your espresso is SOUR (and the fix nobody tells you)",
+      "url": "https://www.youtube.com/results?search_query=espresso%20sour%20fix",
+      "date": "2026-11-20",
+      "type": "outlier",
+      "org": "Small Kitchen Coffee",
+      "who": "YouTube video",
+      "metrics": {
+        "views": 418000,
+        "subs": 12400,
+        "channel_median": 14000,
+        "ratio": 29.9,
+        "ratio_basis": "median",
+        "age_days": 140
+      }
+    },
+    {
+      "quote": "espresso sour or bitter · espresso sour fix · espresso sour taste · espresso sour how to fix",
+      "url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=espresso%20sour",
+      "date": "2026-11-20",
+      "type": "search",
+      "org": "YouTube autocomplete",
+      "who": "autocomplete"
+    },
+    {
+      "quote": "Every dial-in video is 25 minutes of extraction theory. I just want to know which knob to turn.",
+      "url": "https://www.reddit.com/r/espresso/search/?q=sour",
+      "date": "2026-11-20",
+      "type": "gap",
+      "org": "r/espresso",
+      "who": "viewer",
+      "metrics": {
+        "upvotes": 312
+      }
+    },
+    {
+      "quote": "Can someone make a video that just tastes shots side by side while changing ONE thing?",
+      "url": "https://www.youtube.com/results?search_query=espresso%20dial%20in",
+      "date": "2026-11-20",
+      "type": "request",
+      "org": "comment on a dial-in video",
+      "who": "viewer",
+      "metrics": {
+        "likes": 1400
+      }
+    }
+  ],
+  "notes": [
+    {
+      "at": "2026-12-06T12:00:00Z",
+      "kind": "investigation",
+      "title": "Investigation (illustrative)",
+      "body": "## Verdict\n**Make it.** Demo note: real investigations list every source with a check.\n\n| Item | Check |\n|---|---|\n| Outlier video | verified |\n| Reddit thread | verified |"
+    }
+  ]
+}

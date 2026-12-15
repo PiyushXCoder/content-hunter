@@ -1,0 +1,32 @@
+# Hunt data: topics, signals, board state and request inbox (local research, not committed)
+topics/
+
+# Your filled-in criteria (copied from the .criteria.md template by the fill-criteria skill)
+/criteria.md
+
+# Demo board runtime files
+board/demo/.board.json
+board/demo/.board.log
+board/demo/inbox.jsonl
+*.tmp
+
+# Dependencies
+node_modules/
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Secrets (YT_API_KEY etc.)
+.env
+.env.*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
+# PDF exports
+exports/

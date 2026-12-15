@@ -1,0 +1,129 @@
+{
+  "id": "T-006",
+  "title": "Single dosing explained: is it worth the extra 30 seconds?",
+  "viewer": "Hobbyist upgrading their grinder",
+  "niche": "Home espresso",
+  "format": "long",
+  "status": "published",
+  "created": "2026-11-10T10:00:00Z",
+  "gate": {
+    "profile": true,
+    "specific_viewer": true,
+    "can_make": true,
+    "fresh_angle": true
+  },
+  "published": {
+    "url": "https://www.youtube.com/",
+    "date": "2026-11-24",
+    "stats": [
+      {
+        "at": "48h",
+        "views": 3100,
+        "ctr": "7.4%",
+        "avd": "52%",
+        "note": "Mostly browse"
+      },
+      {
+        "at": "7d",
+        "views": 9800,
+        "ctr": "6.1%",
+        "avd": "49%",
+        "note": "Search rising"
+      }
+    ]
+  },
+  "updated": "2026-11-10T10:00:00Z",
+  "score": {
+    "rows": [
+      {
+        "criterion": "Proven demand",
+        "score": 4,
+        "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Search pull",
+        "score": 3,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Viewer want",
+        "score": 3,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Gap in existing videos",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "My edge",
+        "score": 3,
+        "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Producibility",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Packaging",
+        "score": 3,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Series potential",
+        "score": 4,
+        "weight": 2,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Shelf life",
+        "score": 4,
+        "weight": 1,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Monetization",
+        "score": 3,
+        "weight": 1,
+        "reason": "Illustrative demo reason."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "quote": "Single dosing changed how I make coffee",
+      "url": "https://www.youtube.com/results?search_query=single%20dosing%20espresso",
+      "date": "2026-11-20",
+      "type": "outlier",
+      "org": "Grind Notes",
+      "who": "YouTube video",
+      "metrics": {
+        "views": 150000,
+        "subs": 21000,
+        "ratio": 7.1,
+        "ratio_basis": "subs",
+        "age_days": 200
+      }
+    },
+    {
+      "quote": "What is the point of single dosing? Genuinely asking.",
+      "url": "https://www.reddit.com/r/espresso/search/?q=single%20dosing",
+      "date": "2026-11-20",
+      "type": "request",
+      "org": "r/espresso",
+      "who": "viewer",
+      "metrics": {
+        "upvotes": 143
+      }
+    }
+  ],
+  "notes": []
+}
