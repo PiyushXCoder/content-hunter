@@ -17,6 +17,29 @@
     "can_make": true,
     "fresh_angle": true
   },
+  "trend": {
+    "direction": "rising",
+    "summary": "Climbs every winter as new machines arrive; last 3 months +38% on the 3 before.",
+    "inputs": [
+      {
+        "name": "Wikipedia pageviews (Espresso), last 3 vs prior 3 months",
+        "value": "+38%",
+        "source": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Espresso/monthly/2024120100/2026113000"
+      }
+    ]
+  },
+  "competition": {
+    "level": "thin",
+    "query": "espresso sour fix",
+    "checked": "2026-12-10",
+    "results": 30,
+    "recent_12m": 4,
+    "recent_90d": 1,
+    "top10_big_channels": 2,
+    "top10_median_age_days": 980,
+    "small_channel_outliers": 1,
+    "summary": "Top results are theory-heavy and years old; one small channel at 30× says the practical version is missing."
+  },
   "existing": {
     "level": "contested",
     "summary": "Big channels cover theory well; nobody does a short, taste-first walkthrough.",
@@ -94,9 +117,21 @@
   "score": {
     "rows": [
       {
+        "criterion": "Trend momentum",
+        "score": 4,
+        "weight": 4,
+        "reason": "Illustrative demo reason."
+      },
+      {
         "criterion": "Proven demand",
         "score": 5,
         "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Low competition",
+        "score": 4,
+        "weight": 4,
         "reason": "Illustrative demo reason."
       },
       {
@@ -112,44 +147,26 @@
         "reason": "Illustrative demo reason."
       },
       {
-        "criterion": "Gap in existing videos",
-        "score": 3,
-        "weight": 2,
-        "reason": "Illustrative demo reason."
-      },
-      {
         "criterion": "My edge",
         "score": 4,
-        "weight": 3,
+        "weight": 2,
         "reason": "Illustrative demo reason."
       },
       {
         "criterion": "Producibility",
         "score": 5,
-        "weight": 2,
+        "weight": 1,
         "reason": "Illustrative demo reason."
       },
       {
         "criterion": "Packaging",
         "score": 4,
-        "weight": 2,
-        "reason": "Illustrative demo reason."
-      },
-      {
-        "criterion": "Series potential",
-        "score": 4,
-        "weight": 2,
+        "weight": 1,
         "reason": "Illustrative demo reason."
       },
       {
         "criterion": "Shelf life",
         "score": 4,
-        "weight": 1,
-        "reason": "Illustrative demo reason."
-      },
-      {
-        "criterion": "Monetization",
-        "score": 3,
         "weight": 1,
         "reason": "Illustrative demo reason."
       }

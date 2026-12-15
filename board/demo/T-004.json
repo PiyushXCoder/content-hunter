@@ -13,13 +13,41 @@
     "can_make": false,
     "fresh_angle": null
   },
+  "trend": {
+    "direction": "steady",
+    "summary": "Flat interest; spikes when a machine brand issues a recall."
+  },
+  "competition": {
+    "level": "empty",
+    "query": "never descaled espresso machine",
+    "checked": "2026-12-11",
+    "results": 30,
+    "recent_12m": 1,
+    "recent_90d": 0,
+    "top10_big_channels": 0,
+    "top10_median_age_days": 1400,
+    "small_channel_outliers": 1,
+    "summary": "Almost nobody has opened a neglected machine on camera."
+  },
   "updated": "2026-12-05T10:00:00Z",
   "score": {
     "rows": [
       {
+        "criterion": "Trend momentum",
+        "score": 3,
+        "weight": 4,
+        "reason": "Illustrative demo reason."
+      },
+      {
         "criterion": "Proven demand",
         "score": 4,
         "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Low competition",
+        "score": 5,
+        "weight": 4,
         "reason": "Illustrative demo reason."
       },
       {
@@ -35,44 +63,26 @@
         "reason": "Illustrative demo reason."
       },
       {
-        "criterion": "Gap in existing videos",
-        "score": 4,
-        "weight": 2,
-        "reason": "Illustrative demo reason."
-      },
-      {
         "criterion": "My edge",
         "score": 2,
-        "weight": 3,
+        "weight": 2,
         "reason": "Illustrative demo reason."
       },
       {
         "criterion": "Producibility",
         "score": 2,
-        "weight": 2,
+        "weight": 1,
         "reason": "Illustrative demo reason."
       },
       {
         "criterion": "Packaging",
         "score": 4,
-        "weight": 2,
-        "reason": "Illustrative demo reason."
-      },
-      {
-        "criterion": "Series potential",
-        "score": 2,
-        "weight": 2,
+        "weight": 1,
         "reason": "Illustrative demo reason."
       },
       {
         "criterion": "Shelf life",
         "score": 4,
-        "weight": 1,
-        "reason": "Illustrative demo reason."
-      },
-      {
-        "criterion": "Monetization",
-        "score": 3,
         "weight": 1,
         "reason": "Illustrative demo reason."
       }

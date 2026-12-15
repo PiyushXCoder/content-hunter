@@ -12,6 +12,22 @@
     "can_make": true,
     "fresh_angle": true
   },
+  "trend": {
+    "direction": "falling",
+    "summary": "The single-dosing wave peaked in 2025; pageviews -22% on last year."
+  },
+  "competition": {
+    "level": "moderate",
+    "query": "single dosing espresso",
+    "checked": "2026-11-08",
+    "results": 30,
+    "recent_12m": 9,
+    "recent_90d": 2,
+    "top10_big_channels": 2,
+    "top10_median_age_days": 420,
+    "small_channel_outliers": 1,
+    "summary": "Covered, but mostly as part of grinder reviews."
+  },
   "published": {
     "url": "https://www.youtube.com/",
     "date": "2026-11-24",
@@ -36,9 +52,21 @@
   "score": {
     "rows": [
       {
+        "criterion": "Trend momentum",
+        "score": 2,
+        "weight": 4,
+        "reason": "Illustrative demo reason."
+      },
+      {
         "criterion": "Proven demand",
         "score": 4,
         "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Low competition",
+        "score": 3,
+        "weight": 4,
         "reason": "Illustrative demo reason."
       },
       {
@@ -54,43 +82,25 @@
         "reason": "Illustrative demo reason."
       },
       {
-        "criterion": "Gap in existing videos",
-        "score": 4,
-        "weight": 2,
-        "reason": "Illustrative demo reason."
-      },
-      {
         "criterion": "My edge",
         "score": 3,
-        "weight": 3,
+        "weight": 2,
         "reason": "Illustrative demo reason."
       },
       {
         "criterion": "Producibility",
         "score": 4,
-        "weight": 2,
+        "weight": 1,
         "reason": "Illustrative demo reason."
       },
       {
         "criterion": "Packaging",
         "score": 3,
-        "weight": 2,
-        "reason": "Illustrative demo reason."
-      },
-      {
-        "criterion": "Series potential",
-        "score": 4,
-        "weight": 2,
-        "reason": "Illustrative demo reason."
-      },
-      {
-        "criterion": "Shelf life",
-        "score": 4,
         "weight": 1,
         "reason": "Illustrative demo reason."
       },
       {
-        "criterion": "Monetization",
+        "criterion": "Shelf life",
         "score": 3,
         "weight": 1,
         "reason": "Illustrative demo reason."

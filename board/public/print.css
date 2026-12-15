@@ -2,7 +2,7 @@
 :root {
   --paper: #F4F1EA; --paper-bright: #FAF8F4; --paper-sunken: #EAE5DA;
   --ink: #11100E; --ink-muted: #4A4740; --ink-faint: #7A756B;
-  --accent: #C85A32; --danger: #A82820;
+  --accent: #0067A5; --danger: #A82820;
   --sans: "Space Grotesk", "Inter", system-ui, sans-serif;
   --mono: "JetBrains Mono", "IBM Plex Mono", monospace;
   --d-sparse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1H0zM2 2h1v1H2z' fill='%2311100E'/%3E%3C/svg%3E");

@@ -1,5 +1,7 @@
 // Content Hunter: live board for topics found by the content-hunt skill.
-import { esc, safeUrl, clip, num, host, ago, md, sectionIndex, topicFacts, fmtN, fmtRatio, metricLine, ratioOf, GATE } from '/shared.js';
+import { mountScene } from './scene.js';
+import { mountHeadArt } from './headart.js';
+import { esc, safeUrl, clip, num, host, ago, md, sectionIndex, topicFacts, fmtN, fmtRatio, metricLine, ratioOf, GATE, opportunity, opportunityFacts, trendLabel, competitionLabel } from '/shared.js';
 const $ = (s, el = document) => el.querySelector(s);
 let TOKEN = $('meta[name="content-token"]').content;
 
@@ -99,7 +101,9 @@ function renderStats() {
   const ps = [...S.topics.values()];
   setStat('#st-topics', ps.length);
   setStat('#st-signals', S.signals.length);
-  setStat('#st-make', ps.filter((p) => (p.score.total ?? 0) >= 75 && p.status !== 'killed').length);
+  const alive = ps.filter((p) => p.status !== 'killed');
+  setStat('#st-make', alive.filter((p) => p.score.band === 'make').length);
+  setStat('#st-pipeline', alive.filter((p) => p.score.band === 'pipeline').length);
   setStat('#st-asks', S.asks.filter((a) => OPEN_ASK.has(a.status)).length);
   for (const b of document.querySelectorAll('#filters button')) {
     const f = b.dataset.filter;
@@ -110,9 +114,20 @@ function renderStats() {
   const runs = S.runs.length;
   $('#colophon-data').textContent = `data · ${S.meta.dataDir || 'topics'}/ · ${runs} hunt${runs === 1 ? '' : 's'} on file`;
   const live = S.runs.find((r) => r.live);
-  const tr = $('#ticker-run');
-  tr.textContent = live ? `hunting · ${live.name}` : S.runs[0] ? `last · ${S.runs[0].name}` : 'no hunt yet';
+  const tr = $('#run-state');
+  tr.textContent = live ? `hunting · ${live.name} · ${live.count} signals` : S.runs[0] ? `last hunt · ${S.runs[0].name}` : 'no hunt yet';
   tr.classList.toggle('is-live', !!live);
+  $('#feed-run').textContent = live ? 'live' : S.signals.length ? `${S.signals.length} total` : '—';
+}
+
+// ---------- opportunity chips: is it rising, and how many people have made it? ----------
+function oppChips(p) {
+  const o = opportunity(p);
+  const out = [];
+  if (o.sweet) out.push('<span class="opp opp--sweet" title="Rising demand, few videos: make it before the gap closes">sweet spot</span>');
+  if (o.trend != null) out.push(`<span class="opp opp--trend-${o.trend >= 4 ? 'up' : o.trend >= 3 ? 'flat' : 'down'}" title="Trend momentum ${o.trend}/5">${esc(trendLabel(o.trend))}</span>`);
+  if (o.competition != null) out.push(`<span class="opp opp--comp-${o.competition >= 4 ? 'low' : o.competition >= 3 ? 'mid' : 'high'}" title="Low competition ${o.competition}/5${p.competition?.recent_12m != null ? ` · ${p.competition.recent_12m} videos in the last 12 months` : ''}">${esc(competitionLabel(o.competition))}</span>`);
+  return out.join('');
 }
 
 // ---------- render: records ----------
@@ -128,15 +143,11 @@ function recordHTML(p, i) {
   }
   return `<li class="record ${p.status === 'killed' ? 'is-killed' : ''} ${S.fresh.has(p.id) ? 'is-fresh' : ''} ${S.openId === p.id ? 'is-open' : ''} ${S.cursor === i ? 'is-cursor' : ''}" data-id="${esc(p.id)}" tabindex="0">
     <div class="record__index"><span class="record__num">${esc(num(p.id).padStart(2, '0'))}</span><span class="record__id">${esc(p.id)}</span></div>
-    <div class="record__meta">
-      <span class="record__viewer">${esc(p.viewer || '—')}</span>
-      ${p.niche ? `<span class="record__niche">${esc(p.niche)}</span>` : ''}
-      <span class="record__badges">${p.format ? `<span class="fmt">${esc(p.format)}</span>` : ''}<span class="status status--${esc(p.status)}">${esc(p.status)}</span></span>
-    </div>
     <div class="record__body">
       <h3 class="record__title">${esc(p.title)}</h3>
+      <div class="record__line">${p.viewer ? `<span>${esc(p.viewer)}</span>` : ''}${p.format ? `<span class="fmt">${esc(p.format)}</span>` : ''}<span class="status status--${esc(p.status)}">${esc(p.status)}</span>${p.niche ? `<span class="micro">${esc(p.niche)}</span>` : ''}</div>
       ${bestQuote(p) ? `<p class="record__quote">${esc(bestQuote(p))}</p>` : ''}
-      <div class="record__chips">${ratioBadge(p.bestRatio)}${p.verdict?.call ? `<span class="tag tag--verdict-${esc(p.verdict.call)}">${esc(VERDICT_LABEL[p.verdict.call] || p.verdict.call)}</span>` : ''}${p.existing?.level ? `<span class="space space--${esc(p.existing.level)}">${esc(p.existing.level)}</span>` : ''}${chips}<span class="sources">${p.sourceCount} source${p.sourceCount === 1 ? '' : 's'} · ${esc(ago(p.updated || p.created || p._mtime))}</span>${asking}</div>
+      <div class="record__chips">${oppChips(p)}${ratioBadge(p.bestRatio)}${p.verdict?.call ? `<span class="tag tag--verdict-${esc(p.verdict.call)}">${esc(VERDICT_LABEL[p.verdict.call] || p.verdict.call)}</span>` : ''}${chips}<span class="sources">${p.sourceCount} source${p.sourceCount === 1 ? '' : 's'} · ${esc(ago(p.updated || p.created || p._mtime))}</span>${asking}</div>
     </div>
     <div class="score band--${esc(p.score.band)}">
       <span class="score__num">${total == null ? '—' : total}<small>/100</small></span>
@@ -149,221 +160,138 @@ function renderRecords() {
   const list = visible();
   $('#records').innerHTML = list.map(recordHTML).join('');
   $('#empty').hidden = S.topics.size > 0;
+  $('#nomatch').hidden = !S.topics.size || list.length > 0;
+  if (!S.topics.size) renderOnboard();
   if (S.fresh.size) setTimeout(() => S.fresh.clear(), 1500);
 }
 
-// ---------- render: dithered signal field ----------
-// A heightfield of three ridges rendered at low resolution and thresholded with a 4×4 Bayer
-// matrix, so every pixel is either ink or paper. The sun is the one accent.
-const canvas = $('#field-canvas');
-const ctx = canvas.getContext('2d');
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-const CELL = 3; // css px per dither pixel
-const INK = [17, 16, 14], PAPER = [244, 241, 234], ACCENT = [200, 90, 50];
-let mouse = { x: 0.5, y: 0.5 };
-const off = document.createElement('canvas');
-const octx = off.getContext('2d');
-
-function ridgeY(x, layer, w, h, shift = 0) {
-  const t = x / w + shift;
-  const seed = [1.3, 2.7, 4.1][layer];
-  const base = h * [0.42, 0.58, 0.74][layer];
-  const amp = h * [0.2, 0.16, 0.11][layer];
-  const y = Math.sin(t * Math.PI * (2 + layer) + seed) * 0.5
-    + Math.sin(t * Math.PI * (5.3 + layer * 1.7) + seed * 2) * 0.28
-    + Math.sin(t * Math.PI * (11.7 + layer * 3) + seed * 3) * 0.12
-    + Math.sin(t * Math.PI * 29 + seed * 5) * 0.05;
-  return base - y * amp;
-}
-function fieldGeometry() {
-  return { w: canvas.clientWidth, h: canvas.clientHeight, px: mouse.x - 0.5 };
-}
-function drawField() {
-  const { w, h, px } = fieldGeometry();
-  if (!w || !h) return;
-  const gw = Math.ceil(w / CELL), gh = Math.ceil(h / CELL);
-  if (off.width !== gw || off.height !== gh) { off.width = gw; off.height = gh; }
-  const img = octx.createImageData(gw, gh);
-  const d = img.data;
-  const shifts = [-px * 0.03, -px * 0.015, 0];
-  const sunX = w * (0.8 - px * 0.03), sunY = h * (0.26 - (mouse.y - 0.5) * 0.04), sunR = Math.min(44, h * 0.15);
-  // precompute ridge heights per column
-  const ridges = [0, 1, 2].map((k) => Float32Array.from({ length: gw }, (_, gx) => ridgeY(gx * CELL, k, w, h, shifts[k])));
-  for (let gy = 0; gy < gh; gy++) {
-    const y = gy * CELL;
-    for (let gx = 0; gx < gw; gx++) {
-      const x = gx * CELL;
-      const th = BAYER[(gy & 3) * 4 + (gx & 3)];
-      let cov = 0; // ink coverage 0..1
-      let col = INK;
-      // sky: faint grain near the horizon
-      cov = Math.max(0, (y / h - 0.1)) * 0.1;
-      // sun disc with a dithered rim
-      const ds = Math.hypot(x - sunX, y - sunY);
-      if (ds < sunR + 10) {
-        const s = ds < sunR ? 0.9 : 0.9 * (1 - (ds - sunR) / 10) * 0.45;
-        if (s > cov) { cov = s; col = ACCENT; }
-      }
-      // ridges, far to near; each one hides what is behind it, and fades into mist below its crest
-      for (let k = 0; k < 3; k++) {
-        const top = ridges[k][gx];
-        if (y >= top) {
-          const depth = (y - top) / (h - top + 1);
-          const base = [0.22, 0.42, 0.78][k];
-          const mist = k < 2 ? depth * 0.75 : depth * 0.35;
-          cov = Math.max(0.02, base * (1 - mist) + (k === 2 ? 0.08 * Math.sin(x * 0.05) : 0));
-          col = INK;
-        }
-      }
-      const on = cov > th;
-      const c = on ? col : PAPER;
-      const o = (gy * gw + gx) * 4;
-      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
-    }
-  }
-  // crisp stepped contour on the near ridge
-  for (let gx = 0; gx < gw; gx++) {
-    const gy = Math.round(ridges[2][gx] / CELL);
-    if (gy >= 0 && gy < gh) { const o = (gy * gw + gx) * 4; d[o] = INK[0]; d[o + 1] = INK[1]; d[o + 2] = INK[2]; }
-  }
-  octx.putImageData(img, 0, 0);
-  const dpr = Math.min(2, devicePixelRatio || 1);
-  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-  }
-  ctx.imageSmoothingEnabled = false;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(off, 0, 0, gw, gh, 0, 0, gw * CELL * dpr, gh * CELL * dpr);
-}
-let drawQueued = false;
-function queueDraw() {
-  if (drawQueued) return;
-  drawQueued = true;
-  requestAnimationFrame(() => { drawQueued = false; drawField(); });
-}
-const measureCtx = document.createElement('canvas').getContext('2d');
-function labelWidth(t, title) {
-  measureCtx.font = '700 11px "JetBrains Mono", monospace';
-  const a = measureCtx.measureText(t).width + 12 + 7;
-  measureCtx.font = '500 12px "Space Grotesk", sans-serif';
-  return a + measureCtx.measureText(title).width + 9;
-}
-function renderMarkers() {
-  const box = $('#markers');
-  const { w, h } = fieldGeometry();
-  const ps = [...S.topics.values()].sort((a, b) => (a.created || a._mtime || '').localeCompare(b.created || b._mtime || '') || a.id.localeCompare(b.id));
-  const pad = Math.max(48, w * 0.05);
-  const geo = new Map();
-  ps.forEach((p, i) => {
-    const x = Math.round(ps.length === 1 ? w * 0.42 : pad + (i / (ps.length - 1)) * (w - pad * 2 - 100));
-    const y = Math.round(ridgeY(x, 2, w, h));
-    const stem = Math.round(14 + ((p.score.total ?? 10) / 100) * h * 0.55);
-    geo.set(p.id, { x, y, stem });
-  });
-  // Greedy label placement: highest scores first, skip any label that would collide.
-  const labelled = new Map(); // id -> side
-  // Marker heads are obstacles too, so a label never hides another marker.
-  const boxes = [...geo.values()].map(({ x, y, stem }) => ({ l: x - 9, r: x + 9, t: y - stem - 3, b: y - stem + 14, stem: x }));
-  for (const p of [...ps].sort((a, b) => (b.score.total ?? 0) - (a.score.total ?? 0))) {
-    const { x, y, stem } = geo.get(p.id);
-    const lw = labelWidth(`${p.id} · ${p.score.total ?? '—'}`, clip(p.title, 38));
-    const top = y - stem - 4;
-    // Try the preferred side first (left near the right edge), then the other one.
-    const sides = x > w * 0.62 ? ['left', 'right'] : ['right', 'left'];
-    for (const side of sides) {
-      const left = side === 'left' ? x - 18 - lw : x + 18;
-      const r = { l: left - 4, r: left + lw + 4, t: top - 2, b: top + 24 };
-      if (r.l < 0 || r.r > w) continue;
-      if (boxes.some((o) => o.stem !== x && r.l < o.r && r.r > o.l && r.t < o.b && r.b > o.t)) continue;
+// ---------- render: opportunity map ----------
+// y = demand (trend momentum, outliers, search and requests, 1–5), x = competition, from
+// "nobody has made it" on the left to "crowded" on the right. The sweet spot (demand ≥ 3.6,
+// competition ≥ 4: rising and thin) is the accent-dithered corner top-left.
+const pct = (v) => `${(v * 100).toFixed(2)}%`;
+const hash = (str) => { let h = 0; for (const ch of String(str)) h = (h * 31 + ch.charCodeAt(0)) | 0; return h; };
+const mapX = (comp) => (5 - comp) / 4; // 5 (empty) → 0, 1 (crowded) → 1
+const mapY = (dem) => 1 - (dem - 1) / 4; // 5 → top
+function renderMap() {
+  const plot = $('#map-plot');
+  const ps = [...S.topics.values()];
+  const placed = ps.map((p) => ({ p, o: opportunity(p) })).filter(({ o }) => o.demand != null && o.competition != null);
+  const unplaced = ps.length - placed.length;
+  const xs = mapX(4), ys = mapY(3.6);
+  let html = `
+    <div class="map__zone map__zone--make" style="left:0;top:0;width:${pct(xs)};height:${pct(ys)}"></div>
+    <div class="map__zone map__zone--drop" style="left:${pct(mapX(2.5))};right:0;top:${pct(mapY(2.5))};bottom:0"></div>
+    <div class="map__rule map__rule--h" style="top:${pct(ys)}"></div>
+    <div class="map__rule map__rule--v" style="left:${pct(xs)}"></div>
+    <span class="map__corner map__corner--tl">rising · few videos</span>
+    <span class="map__corner map__corner--br">flat · crowded</span>
+    ${[[5, 'high'], [3, ''], [1, 'low']].map(([v, l]) => `<span class="map__tick map__tick--y" style="top:${pct(mapY(v))}">${l}</span>`).join('')}
+    ${[[5, 'none', 'start'], [3, 'some', ''], [1, 'crowded', 'end']].map(([v, l, k]) => `<span class="map__tick map__tick--x ${k ? `map__tick--${k}` : ''}" style="left:${pct(mapX(v))}">${l}</span>`).join('')}`;
+  if (!ps.length) html += '<div class="map__empty"><span>Topics land here by demand and competition. Top-left is the best: rising, and few people have made it.</span></div>';
+  else if (!placed.length) html += '<div class="map__empty"><span>No topic has trend and competition scores yet.</span></div>';
+  // Spread topics that share a cell a little, deterministically.
+  const pos = new Map(placed.map(({ p, o }) => {
+    const h = hash(p.id);
+    const jx = ((h & 255) / 255 - 0.5) * 0.07, jy = (((h >> 8) & 255) / 255 - 0.5) * 0.07;
+    return [p.id, { x: Math.min(0.97, Math.max(0.03, mapX(o.competition) + jx)), y: Math.min(0.97, Math.max(0.03, mapY(o.demand) + jy)) }];
+  }));
+  const w = plot.clientWidth || 300, h = plot.clientHeight || 220;
+  const boxes = [];
+  const labelled = new Map();
+  for (const { p } of [...placed].sort((a, b) => (b.p.score.total ?? 0) - (a.p.score.total ?? 0)).slice(0, 7)) {
+    const { x: fx, y: fy } = pos.get(p.id);
+    const x = fx * w, y = fy * h, lw = p.id.length * 6.5 + 14;
+    for (const side of x > w * 0.6 ? ['left', 'right'] : ['right', 'left']) {
+      const l = side === 'right' ? x + 10 : x - 10 - lw;
+      const r = { l, r: l + lw, t: y - 8, b: y + 8 };
+      if (r.l < -30 || r.r > w + 4) continue;
+      if (boxes.some((o) => r.l < o.r && r.r > o.l && r.t < o.b && r.b > o.t)) continue;
       boxes.push(r);
       labelled.set(p.id, side);
       break;
     }
   }
-  const existing = new Map([...box.children].map((el) => [el.dataset.id, el]));
-  ps.forEach((p) => {
-    const { x, y, stem } = geo.get(p.id);
-    let el = existing.get(p.id);
-    if (!el) {
-      el = document.createElement('button');
-      el.dataset.id = p.id;
-      el.innerHTML = '<span class="marker__label"></span>';
-      box.appendChild(el);
-    }
-    existing.delete(p.id);
-    el.className = `marker marker--${p.score.band} ${labelled.has(p.id) ? 'marker--labelled' : ''} ${(labelled.get(p.id) || (x > w * 0.62 ? 'left' : 'right')) === 'left' ? 'marker--left' : ''} ${S.openId === p.id ? 'is-active' : ''}`;
-    el.style.setProperty('--x', `${x}px`);
-    el.style.setProperty('--y', `${y - stem}px`);
-    el.style.setProperty('--h', `${stem}px`);
-    el.setAttribute('aria-label', `${p.id}: ${p.title}, score ${p.score.total ?? 'unscored'}`);
-    $('.marker__label', el).innerHTML = `<b>${esc(p.id)} · ${p.score.total ?? '—'}</b>${esc(clip(p.title, 38))}`;
-  });
-  for (const el of existing.values()) el.remove();
+  html += placed.map(({ p, o }) => {
+    const band = p.status === 'killed' ? 'killed' : p.score.band;
+    const side = labelled.get(p.id);
+    const { x, y } = pos.get(p.id);
+    return `<button class="pt pt--${esc(band)} ${side ? 'pt--labelled' : ''} ${side === 'left' ? 'pt--left' : ''} ${S.openId === p.id ? 'is-active' : ''}" data-id="${esc(p.id)}"
+      style="left:${pct(x)};top:${pct(y)}"
+      aria-label="${esc(`${p.id}: ${p.title}. Demand ${o.demand.toFixed(1)} of 5, ${competitionLabel(o.competition)}, score ${p.score.total ?? 'unscored'}`)}"
+      title="${esc(`${p.id} · score ${p.score.total ?? '—'}\n${p.title}\ndemand ${o.demand.toFixed(1)}/5 · ${trendLabel(o.trend) || 'trend unknown'} · ${competitionLabel(o.competition)}`)}"><span class="pt__label">${esc(p.id)}</span></button>`;
+  }).join('');
+  plot.innerHTML = html;
+  $('#map-note').textContent = unplaced ? `${unplaced} not plotted (no trend or competition score)` : '';
 }
 
-// ---------- render: ticker ----------
-const lane = $('#ticker-lane');
-const track = $('#ticker-track');
-const T = { offset: 0, last: 0, paused: false, speed: REDUCED ? 0 : 0.045 };
-function signalEl(s, fresh) {
-  const a = document.createElement(safeUrl(s.url) ? 'a' : 'span');
-  a.className = `signal${fresh ? ' is-fresh' : ''}`;
-  if (safeUrl(s.url)) { a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+// ---------- render: pipeline ----------
+const PIPE = ['new', 'researched', 'scripted', 'published', 'killed'];
+function renderPipeline() {
+  const ps = [...S.topics.values()];
+  const counts = Object.fromEntries(PIPE.map((k) => [k, ps.filter((p) => p.status === k).length]));
+  $('#pipe-total').textContent = `${ps.length} topic${ps.length === 1 ? '' : 's'}`;
+  $('#pipe').innerHTML = `<div class="pipe__bar" aria-hidden="true">${PIPE.filter((k) => counts[k]).map((k) => `<span class="st--${k}" style="flex:${counts[k]}" title="${k}: ${counts[k]}"></span>`).join('')}</div>
+    <ul class="pipe__rows">${PIPE.map((k) => `<li><button data-filter="${k}" class="${S.filter === k ? 'is-active' : ''}"><i class="st--${k}"></i>${k}<b>${counts[k]}</b></button></li>`).join('')}</ul>`;
+}
+$('#pipe').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-filter]');
+  if (b) setFilter(S.filter === b.dataset.filter ? 'all' : b.dataset.filter);
+});
+
+// ---------- render: live signals feed ----------
+const feed = $('#feed');
+function feedItem(s, fresh) {
   const type = EVIDENCE.includes(s.evidence) ? s.evidence : 'request';
   const r = ratioOf(s.metrics);
-  a.innerHTML = `${tag(type)}${r != null ? `<span class="signal__m">${esc(fmtRatio(r))}</span>` : ''} “${esc(clip(s.quote, 140))}” <span class="micro">${esc(clip(s.org || s.who || host(s.url || ''), 36))}</span>`;
-  return a;
+  const inner = `<div class="feed__top">${tag(type)}${r != null ? `<span class="ratio ${r >= 10 ? 'ratio--hot' : ''}">${esc(fmtRatio(r))}</span>` : ''}<span class="feed__meta">${esc(ago(s.ts))}</span></div>
+    <p class="feed__q">${esc(s.quote)}</p>
+    <div class="feed__meta">${esc(clip(s.org || s.who || host(s.url || ''), 40))}${metricLine(s.metrics) ? ` · ${esc(metricLine(s.metrics))}` : ''}</div>`;
+  return `<li class="${fresh ? 'is-fresh' : ''}">${safeUrl(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : `<div class="feed__item">${inner}</div>`}</li>`;
 }
-let firstWidth = 0;
-function fillTicker() {
-  firstWidth = 0;
+function renderFeed() {
   if (!S.signals.length) {
-    lane.innerHTML = '<span class="ticker__empty">Waiting for the first signal. Quotes and outliers appear here as Claude finds them.</span>';
-    T.offset = 0;
-    lane.style.transform = 'none';
+    feed.innerHTML = '<li class="feed__empty">Waiting for the first signal. Outliers, searches, requests and gaps appear here the moment Claude finds them.</li>';
     return;
   }
-  if (lane.querySelector('.ticker__empty')) lane.innerHTML = '';
-  if (!lane.children.length) S.signals.slice(-40).reverse().forEach((s) => lane.appendChild(signalEl(s)));
-  let guard = 0;
-  while (lane.scrollWidth < track.clientWidth * 2 && guard++ < 80) {
-    lane.appendChild(signalEl(S.signals[guard % S.signals.length]));
-  }
+  feed.innerHTML = S.signals.slice(-60).reverse().map((s) => feedItem(s)).join('');
 }
 function pushSignal(s) {
-  firstWidth = 0;
-  if (lane.querySelector('.ticker__empty')) lane.innerHTML = '';
-  const el = signalEl(s, true);
-  const tw = track.clientWidth;
-  const after = [...lane.children].find((c) => c.offsetLeft + T.offset > tw);
-  lane.insertBefore(el, after || null);
-  while (lane.children.length > 70) lane.lastElementChild === el ? lane.firstElementChild.remove() : lane.lastElementChild.remove();
-  fillTicker();
+  if (feed.querySelector('.feed__empty')) feed.innerHTML = '';
+  feed.insertAdjacentHTML('afterbegin', feedItem(s, true));
+  while (feed.children.length > 60) feed.lastElementChild.remove();
 }
-// ~30 fps, only while visible. Widths are measured only when an item is recycled.
-let tickerVisible = true;
-new IntersectionObserver((entries) => { tickerVisible = entries[0].isIntersecting; }).observe(track);
-function tickerFrame(ts) {
-  requestAnimationFrame(tickerFrame);
-  if (T.paused || !tickerVisible || document.hidden) { T.last = ts; return; }
-  if (ts - T.last < 33) return;
-  const dt = T.last ? Math.min(100, ts - T.last) : 33;
-  T.last = ts;
-  const first = lane.firstElementChild;
-  if (!first || !first.classList.contains('signal')) return;
-  if (!firstWidth) firstWidth = first.offsetWidth;
-  T.offset -= T.speed * dt;
-  if (-T.offset > firstWidth) {
-    T.offset += firstWidth;
-    lane.appendChild(first);
-    first.classList.remove('is-fresh');
-    firstWidth = lane.firstElementChild.offsetWidth;
-  }
-  lane.style.transform = `translate3d(${Math.round(T.offset)}px,0,0)`; // whole pixels: no blur
+
+// ---------- render: getting started (empty board) ----------
+function renderOnboard() {
+  const c = S.meta.criteria || { state: 'missing', blank: [] };
+  const profileDone = c.state === 'complete';
+  const hunting = S.runs.some((r) => r.live) || S.signals.length > 0;
+  const cmd = (text) => `<div class="cmd"><code>${esc(text)}</code><button class="btn" data-copy="${esc(text)}">Copy</button></div>`;
+  const stateLabel = profileDone ? 'done' : c.state === 'incomplete' ? `${c.blank.length} blank` : 'not started';
+  $('#empty').innerHTML = `
+    <div class="onboard__head"><h2>No topics yet.</h2><br><p>Three steps in Claude Code, and topics start landing here as they're scored.</p></div>
+    <ol class="steps">
+      <li class="step ${profileDone ? 'is-done' : 'is-next'}"><span class="step__n"></span><div>
+        <h3>Fill in your creator profile <span class="state">${esc(stateLabel)}</span></h3>
+        <p>${profileDone ? 'Your edge, niche, viewer and capacity are set in <code>criteria.md</code>. Run it again any time to update them.' : `Claude asks about your edge, niche, viewer and capacity. Until then "My edge" scores 1 on every topic${c.state === 'incomplete' ? ` (blank: ${esc(c.blank.slice(0, 4).join(', '))}${c.blank.length > 4 ? '…' : ''})` : ''}.`}</p>
+        ${cmd('/fill-criteria')}</div></li>
+      <li class="step ${hunting ? 'is-done' : profileDone ? 'is-next' : ''}"><span class="step__n"></span><div>
+        <h3>Plan a hunt</h3>
+        <p>Claude turns your niche into searches across YouTube outliers, autocomplete, Reddit and comments, filed as tickets. For a narrow niche, use <code>/content-hunt find topics in &lt;niche&gt;</code> to do it in one go.</p>
+        ${cmd('/content-hunt plan <your niche>')}</div></li>
+      <li class="step ${hunting ? 'is-next' : ''}"><span class="step__n"></span><div>
+        <h3>Paste the /goal line Claude prints</h3>
+        <p>Claude works through every search ticket, streams signals into the feed on the right, then scores and files each topic here.</p></div></li>
+    </ol>
+    <div class="onboard__foot">Just looking? Preview with sample topics: <code>node board/cli.mjs stop && node board/cli.mjs start --demo</code></div>`;
 }
-track.addEventListener('mouseenter', () => { T.paused = true; });
-track.addEventListener('mouseleave', () => { T.paused = false; });
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { b.textContent = 'Select ↑'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 1400);
+});
 
 // ---------- drawer ----------
 const drawer = $('#drawer');
@@ -428,6 +356,7 @@ function drawerHTML(p) {
       ${(pk.titles || []).length ? `<ol class="titles">${pk.titles.map((t) => `<li><span>${esc(t)}</span><span class="len ${String(t).length > 70 ? 'over' : ''}">${String(t).length}c</span></li>`).join('')}</ol>` : ''}
       ${(pk.thumbnails || []).length ? `<div class="thumbs">${pk.thumbnails.map((t, k) => `<div class="thumb"><div class="thumb__plate"><span>THUMB ${String.fromCharCode(65 + k)}</span></div><p>${esc(t)}</p></div>`).join('')}</div>` : ''}`)}
 
+    ${sec('opportunity', (() => { const o = opportunity(p); return [o.trend != null ? `<span class="opp opp--trend-${o.trend >= 4 ? 'up' : o.trend >= 3 ? 'flat' : 'down'}">${esc(trendLabel(o.trend))}</span>` : '', o.competition != null ? `<span class="opp opp--comp-${o.competition >= 4 ? 'low' : o.competition >= 3 ? 'mid' : 'high'}">${esc(competitionLabel(o.competition))}</span>` : ''].join(' '); })(), opportunityFacts(p).length ? `<dl class="facts">${opportunityFacts(p).map(([k, v, src]) => `<dt>${esc(k)}</dt><dd>${esc(v)}${safeUrl(src) ? ` ${link(src, `${host(src)} ↗`)}` : ''}</dd>`).join('')}</dl>` : '')}
     ${sec('demand', 'estimate', p.demand ? `<p class="est">${esc(p.demand.summary)}</p>${(p.demand.inputs || []).length ? `<table class="grid"><thead><tr><th>Input</th><th>Value</th><th>Basis</th></tr></thead><tbody>${p.demand.inputs.map((i) => `<tr><td class="crit">${esc(i.name)}</td><td class="n">${esc(i.value)}</td><td class="w"><span class="basis basis--${esc(i.basis)}">${esc(i.basis)}</span>${safeUrl(i.source) ? ` ${link(i.source, `${host(i.source)} ↗`)}` : ''}</td></tr>`).join('')}</tbody></table>` : ''}` : '')}
 
     ${sec('existing', p.existing ? `<span class="space space--${esc(p.existing.level)}">${esc(p.existing.level)}</span>` : '', p.existing ? `${p.existing.summary ? `<p>${esc(p.existing.summary)}</p>` : ''}${(p.existing.videos || []).length ? `<table class="grid"><thead><tr><th>Video</th><th>Views</th><th>Subs</th><th>×</th><th>Age</th><th>What it misses</th></tr></thead><tbody>${p.existing.videos.map((v) => `<tr><td>${link(v.url, v.title)}<br><span class="micro">${esc(v.channel || host(v.url))}</span></td><td class="n">${esc(fmtN(v.views))}</td><td class="n">${esc(fmtN(v.subs))}</td><td class="n">${esc(fmtRatio(ratioOf(v)))}</td><td class="n">${esc(v.published || '')}</td><td class="why">${esc(v.gap || '')}</td></tr>`).join('')}</tbody></table>` : ''}` : '')}
@@ -483,7 +412,7 @@ function openDrawer(id) {
   drawer.scrollTop = 0;
   history.replaceState(null, '', `#${id}`);
   document.querySelectorAll('.record').forEach((el) => el.classList.toggle('is-open', el.dataset.id === id));
-  renderMarkers();
+  renderMap();
   setTimeout(() => drawer.focus({ preventScroll: true }), 50);
 }
 function closeDrawer() {
@@ -495,7 +424,7 @@ function closeDrawer() {
   $('#scrim').hidden = true;
   history.replaceState(null, '', location.pathname);
   document.querySelectorAll('.record').forEach((el) => el.classList.remove('is-open'));
-  renderMarkers();
+  renderMap();
   document.querySelector(`.record[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
 }
 
@@ -588,8 +517,8 @@ function toast(glyph, title, text, openId) {
 function renderAll() {
   renderStats();
   renderRecords();
-  queueDraw();
-  renderMarkers();
+  renderMap();
+  renderPipeline();
   if (S.openId) renderDrawer();
 }
 
@@ -602,17 +531,20 @@ $('#records').addEventListener('keydown', (e) => {
   const rec = e.target.closest('.record');
   if (rec && e.key === 'Enter') openDrawer(rec.dataset.id);
 });
-$('#markers').addEventListener('click', (e) => {
-  const m = e.target.closest('.marker');
-  if (m) openDrawer(m.dataset.id);
-});
+function setFilter(f) {
+  S.filter = f;
+  S.cursor = -1;
+  document.querySelectorAll('#filters button').forEach((x) => x.classList.toggle('is-active', x.dataset.filter === f));
+  renderRecords();
+  renderPipeline();
+}
 $('#filters').addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (!b) return;
-  S.filter = b.dataset.filter;
-  S.cursor = -1;
-  document.querySelectorAll('#filters button').forEach((x) => x.classList.toggle('is-active', x === b));
-  renderRecords();
+  if (b) setFilter(b.dataset.filter);
+});
+$('#map-plot').addEventListener('click', (e) => {
+  const m = e.target.closest('.pt');
+  if (m) openDrawer(m.dataset.id);
 });
 $('#format').addEventListener('change', (e) => { S.format = e.target.value; S.cursor = -1; renderRecords(); });
 const SORTS = ['score', 'outlier', 'newest'];
@@ -643,12 +575,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-window.addEventListener('resize', () => { queueDraw(); renderMarkers(); fillTicker(); });
-$('.field__stage').addEventListener('mousemove', (e) => {
-  const r = e.currentTarget.getBoundingClientRect();
-  mouse = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
-  if (!REDUCED) queueDraw();
-});
+window.addEventListener('resize', () => { renderMap(); });
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) { S.unread = 0; document.title = 'Content Hunter'; }
 });
@@ -679,8 +606,7 @@ async function loadState() {
     eb.style.color = 'var(--accent)';
     $('#brand-ed').textContent = 'DEMO · NOT REAL EVIDENCE';
   }
-  lane.innerHTML = '';
-  fillTicker();
+  renderFeed();
   renderAll();
 }
 function connect() {
@@ -703,7 +629,7 @@ function connect() {
     }
     renderStats();
     renderRecords();
-    renderMarkers();
+    renderMap();
     if (S.openId === p.id) renderDrawer();
   });
   es.addEventListener('topic-removed', (e) => {
@@ -719,6 +645,7 @@ function connect() {
     if (S.signals.length > 1000) S.signals = S.signals.slice(-800);
     pushSignal(s);
     renderStats();
+    if (!S.topics.size) renderOnboard();
   });
   es.addEventListener('runs', (e) => { S.runs = JSON.parse(e.data); renderStats(); });
   es.addEventListener('inbox', (e) => {
@@ -749,8 +676,14 @@ function connect() {
   $('#records').classList.add('intro');
   setTimeout(() => $('#records').classList.remove('intro'), 1200);
   connect();
-  document.fonts?.ready.then(() => { renderMarkers(); fillTicker(); });
-  requestAnimationFrame(tickerFrame);
+  document.fonts?.ready.then(() => renderMap());
   const hash = decodeURIComponent(location.hash.slice(1));
   if (hash && S.topics.has(hash)) openDrawer(hash);
 })();
+
+mountScene($('#scene'));
+mountHeadArt($('#headart'));
+const headart = $('#headart');
+const underNav = () => headart.classList.toggle('is-under', window.scrollY > 4);
+window.addEventListener('scroll', underNav, { passive: true });
+underNav();

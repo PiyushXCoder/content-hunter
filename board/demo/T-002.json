@@ -14,13 +14,41 @@
     "can_make": null,
     "fresh_angle": true
   },
+  "trend": {
+    "direction": "steady",
+    "summary": "Asked every week, all year; no recent change."
+  },
+  "competition": {
+    "level": "crowded",
+    "query": "100 dollar grinder espresso",
+    "checked": "2026-12-10",
+    "results": 30,
+    "recent_12m": 19,
+    "recent_90d": 6,
+    "top10_big_channels": 4,
+    "top10_median_age_days": 150,
+    "small_channel_outliers": 0,
+    "summary": "Grinder reviews from big channels land every month."
+  },
   "updated": "2026-12-03T10:00:00Z",
   "score": {
     "rows": [
       {
+        "criterion": "Trend momentum",
+        "score": 3,
+        "weight": 4,
+        "reason": "Illustrative demo reason."
+      },
+      {
         "criterion": "Proven demand",
         "score": 4,
         "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Low competition",
+        "score": 2,
+        "weight": 4,
         "reason": "Illustrative demo reason."
       },
       {
@@ -36,44 +64,26 @@
         "reason": "Illustrative demo reason."
       },
       {
-        "criterion": "Gap in existing videos",
-        "score": 3,
-        "weight": 2,
-        "reason": "Illustrative demo reason."
-      },
-      {
         "criterion": "My edge",
         "score": 2,
-        "weight": 3,
+        "weight": 2,
         "reason": "Illustrative demo reason."
       },
       {
         "criterion": "Producibility",
         "score": 3,
-        "weight": 2,
+        "weight": 1,
         "reason": "Illustrative demo reason."
       },
       {
         "criterion": "Packaging",
         "score": 4,
-        "weight": 2,
-        "reason": "Illustrative demo reason."
-      },
-      {
-        "criterion": "Series potential",
-        "score": 3,
-        "weight": 2,
+        "weight": 1,
         "reason": "Illustrative demo reason."
       },
       {
         "criterion": "Shelf life",
         "score": 3,
-        "weight": 1,
-        "reason": "Illustrative demo reason."
-      },
-      {
-        "criterion": "Monetization",
-        "score": 4,
         "weight": 1,
         "reason": "Illustrative demo reason."
       }

@@ -21,17 +21,22 @@ export function paths() {
 }
 
 // Scorecard weights (criteria.md, Part 3). They add up to 20, so the maximum is 100.
+// Weights from criteria.md Part 3. The scorecard is built around one question: is demand rising
+// while few people are making videos on it? The last block keeps old topic files scoring.
 export const WEIGHTS = {
+  'trend momentum': 4,
   'proven demand': 3,
+  'low competition': 4,
   'search pull': 2,
   'viewer want': 2,
+  'my edge': 2,
+  'producibility': 1,
+  'packaging': 1,
+  'shelf life': 1,
+  // older scorecard
   'gap in existing videos': 2,
   'gap': 2,
-  'my edge': 3,
-  'producibility': 2,
-  'packaging': 2,
   'series potential': 2,
-  'shelf life': 1,
   'monetization': 1,
 };
 
@@ -183,6 +188,25 @@ export function validateTopic(raw, file) {
   if (raw.open_questions && !Array.isArray(raw.open_questions)) errs.push('open_questions must be a list');
   if (raw.published && !raw.published.url) errs.push('published needs a url');
   return errs;
+}
+
+// Is the creator profile (Part 1 of criteria.md) filled in?
+// Returns { state: 'missing' | 'incomplete' | 'complete', blank: ['C1', 'Maximum hours per video', …] }.
+export function criteriaStatus(file = path.join(ROOT, 'criteria.md')) {
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch { return { state: 'missing', blank: [] }; }
+  const blank = [];
+  for (let i = 1; i <= 8; i++) {
+    const row = text.match(new RegExp(`^\\|\\s*C${i}\\s*\\|[^\\n]*$`, 'm'));
+    const answer = row ? row[0].split('|').slice(3, -1).join('|').trim() : '';
+    if (!answer) blank.push(`C${i}`);
+  }
+  const filters = [...text.matchAll(/^- (.+?):\s*(.*)$/gm)]
+    .filter((m) => /sources\.md|hours per video|view target/i.test(m[1]))
+    .filter((m) => !m[2].replace(/_+/g, '').replace(/\(from [^)]*\)/i, '').trim())
+    .map((m) => m[1].replace(/`/g, ''));
+  blank.push(...filters);
+  return { state: blank.length ? 'incomplete' : 'complete', blank };
 }
 
 // Inbox: append-only events. {type:'ask', id, ...} creates, {type:'status', id, status} moves it on.

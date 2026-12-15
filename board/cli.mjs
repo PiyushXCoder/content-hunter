@@ -6,7 +6,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import {
   ROOT, setDataDir, paths, readJSON, writeJSONAtomic, readJsonl, appendJsonl, topicFiles,
   findTopicFile, nextTopicId, validateTopic, inboxState, openBrowser, health, ACTIONS, EVIDENCE_TYPES,
-  staleAsks, queuePositions, findChrome, renderPdf, exportName,
+  staleAsks, queuePositions, findChrome, renderPdf, exportName, criteriaStatus,
 } from './lib.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -156,6 +156,45 @@ function withRatios(videos, medians = new Map()) {
       views_per_day: v.views && age ? Math.round(v.views / age) : null,
     };
   });
+}
+
+// How crowded is a query? Looks at what a viewer sees for it (top results by relevance) and
+// counts the fresh supply. Returns the numbers plus a suggested 1–5 "Low competition" score.
+function competition(rows) {
+  const top10 = rows.slice(0, 10);
+  const recent = (d) => rows.filter((v) => v.age_days != null && v.age_days <= d).length;
+  const ages = top10.map((v) => v.age_days).filter(Number.isFinite);
+  const big = top10.filter((v) => (v.subs ?? 0) >= 1e6).length;
+  const mid = top10.filter((v) => (v.subs ?? 0) >= 1e5 && (v.subs ?? 0) < 1e6).length;
+  const smallWinners = top10.filter((v) => v.subs != null && v.subs < 5e4 && (v.ratio ?? 0) >= 3);
+  const hot = rows.filter((v) => v.age_days != null && v.age_days <= 90 && (v.ratio ?? 0) >= 3);
+  const m = {
+    results: rows.length,
+    recent_90d: recent(90),
+    recent_12m: recent(365),
+    top10_median_age_days: median(ages),
+    top10_big_channels: big,
+    top10_mid_channels: mid,
+    top10_median_views: median(top10.map((v) => v.views)),
+    small_channel_outliers: smallWinners.length,
+    recent_outliers_90d: hot.length,
+  };
+  // Start from "empty" and take points off for each sign of a crowded space.
+  let score = 5;
+  const why = [];
+  const share12 = rows.length ? m.recent_12m / rows.length : 0;
+  if (share12 >= 0.6) { score -= 2; why.push(`${m.recent_12m}/${rows.length} results are from the last 12 months`); }
+  else if (share12 >= 0.3) { score -= 1; why.push(`${m.recent_12m}/${rows.length} results from the last 12 months`); }
+  else why.push(`only ${m.recent_12m}/${rows.length} results from the last 12 months`);
+  if (big >= 4) { score -= 2; why.push(`${big} of the top 10 are 1M+ channels`); }
+  else if (big + mid >= 5) { score -= 1; why.push(`${big + mid} of the top 10 are 100k+ channels`); }
+  if (m.top10_median_age_days != null && m.top10_median_age_days > 730) why.push(`top 10 are old (median ${Math.round(m.top10_median_age_days / 365 * 10) / 10} years)`);
+  else if (m.top10_median_age_days != null && m.top10_median_age_days < 180) { score -= 1; why.push(`top 10 are fresh (median ${m.top10_median_age_days} days)`); }
+  if (smallWinners.length) { score += 1; why.push(`${smallWinners.length} small channel(s) under 50k subs at 3×+ in the top 10: viewers aren't being served`); }
+  m.suggested_score = Math.max(1, Math.min(5, score));
+  m.level = m.suggested_score >= 5 ? 'empty' : m.suggested_score >= 4 ? 'thin' : m.suggested_score >= 3 ? 'moderate' : 'crowded';
+  m.why = why;
+  return m;
 }
 
 const commands = {
@@ -351,12 +390,33 @@ const commands = {
           const len = v.duration_s ? `${Math.floor(v.duration_s / 60)}:${String(v.duration_s % 60).padStart(2, '0')}` : '—';
           console.log([`${(v.ratio ?? 0) >= minRatio ? '★' : ' '}${v.ratio ?? '—'}`, fmtN(v.views), fmtN(v.subs), v.age_days ? `${v.age_days}d` : '—', fmtN(v.views_per_day), len, oneLine(v.channel, 28), oneLine(v.title, 80), v.url].join('\t'));
         }
+      } else if (sub === 'competition' && q) {
+        const n = Math.max(10, Math.min(50, Number(opt('--n', 30))));
+        const videos = await searchVideos(q, n, 0); // no date filter: what a viewer actually sees
+        const medians = new Map();
+        if (flag('--median')) {
+          for (const v of videos.slice(0, 10)) {
+            const key = v.channel_id || v.channel_url;
+            if (!key || medians.has(key)) continue;
+            try { medians.set(key, (await channelBaseline(v.channel_id && apiKey() ? v.channel_id : v.channel_url || v.channel_id, 30)).median); } catch { medians.set(key, null); }
+          }
+        }
+        const rows = withRatios(videos, medians);
+        const c = { query: q, checked: new Date().toISOString().slice(0, 10), ...competition(rows) };
+        if (flag('--json')) { console.log(JSON.stringify({ ...c, top10: rows.slice(0, 10) }, null, 2)); return; }
+        console.log(`yt competition "${q}" · top ${rows.length} results by relevance · checked ${c.checked}`);
+        console.log(`supply   last 90 days: ${c.recent_90d} · last 12 months: ${c.recent_12m} · top-10 median age: ${c.top10_median_age_days ?? '—'} days`);
+        console.log(`who      top 10: ${c.top10_big_channels} channels at 1M+ subs, ${c.top10_mid_channels} at 100k–1M · top-10 median views: ${fmtN(c.top10_median_views)}`);
+        console.log(`signals  small channels (<50k) at 3×+ in top 10: ${c.small_channel_outliers} · outliers from the last 90 days: ${c.recent_outliers_90d}`);
+        console.log(`→ Low competition: ${c.suggested_score}/5 (${c.level}) · ${c.why.join('; ')}`);
+        console.log(['age', 'views', 'subs', 'ratio', 'channel', 'title'].join('\t'));
+        for (const v of rows.slice(0, 10)) console.log([v.age_days ? `${v.age_days}d` : '—', fmtN(v.views), fmtN(v.subs), v.ratio ?? '—', oneLine(v.channel, 28), oneLine(v.title, 70)].join('\t'));
       } else if (sub === 'channel' && q) {
         const b = await channelBaseline(q, Number(opt('--n', 30)));
         if (flag('--json')) { console.log(JSON.stringify(b, null, 2)); return; }
         console.log(`${b.channel} · subs ${fmtN(b.subs)} · last ${b.n} videos · median views ${fmtN(b.median)} · outlier line (3×) ${fmtN(b.median ? b.median * 3 : null)}`);
       } else {
-        console.error('usage: yt search "<query>" [--n 20] [--months 24] [--median] [--json | --signals [--ticket id] [--min-ratio 3]]\n       yt channel <@handle | channel url | UC… id> [--n 30] [--json]');
+        console.error('usage: yt search "<query>" [--n 20] [--months 24] [--median] [--json | --signals [--ticket id] [--min-ratio 3]]\n       yt competition "<query>" [--n 30] [--median] [--json]\n       yt channel <@handle | channel url | UC… id> [--n 30] [--json]');
         process.exit(1);
       }
     } catch (e) { console.error(e.message); process.exit(1); }
@@ -406,8 +466,15 @@ const commands = {
       for (const it of items) console.log(`${it.timestamp.slice(0, 4)}-${it.timestamp.slice(4, 6)}\t${it.views}`);
       const half = Math.floor(items.length / 2);
       const avg = (xs) => (xs.length ? Math.round(xs.reduce((a, x) => a + x.views, 0) / xs.length) : 0);
+      const pct = (a, b) => (a ? `${b >= a ? '+' : ''}${Math.round(((b - a) / a) * 100)}%` : 'n/a');
       const a = avg(items.slice(0, half)), b = avg(items.slice(half));
-      console.log(`avg/month: ${a} → ${b} (${a ? `${b >= a ? '+' : ''}${Math.round(((b - a) / a) * 100)}%` : 'n/a'}) · ${url}`);
+      console.log(`avg/month: ${a} → ${b} (${pct(a, b)}) · ${url}`);
+      // Momentum: is it rising right now? Last 3 full months vs the 3 before, and vs the same months a year ago.
+      if (items.length >= 6) {
+        const last3 = avg(items.slice(-3)), prev3 = avg(items.slice(-6, -3));
+        const yoy = items.length >= 15 ? avg(items.slice(-15, -12)) : null;
+        console.log(`momentum: last 3 months ${last3}/month vs prior 3 ${prev3} (${pct(prev3, last3)})${yoy != null ? ` · vs same months last year ${yoy} (${pct(yoy, last3)})` : ''}`);
+      }
     } catch (e) { console.error(e.message); process.exit(1); }
   },
 
@@ -473,24 +540,10 @@ const commands = {
 
   criteria() {
     // Is the creator profile in criteria.md filled in? Exit 0 if complete, 2 if not.
-    const file = path.join(ROOT, 'criteria.md');
-    if (!fs.existsSync(file)) {
-      console.log('criteria.md: missing (template: .criteria.md). Run the fill-criteria skill.');
-      process.exit(2);
-    }
-    const text = fs.readFileSync(file, 'utf8');
-    const blank = [];
-    for (let i = 1; i <= 8; i++) {
-      const row = text.match(new RegExp(`^\\|\\s*C${i}\\s*\\|[^\\n]*$`, 'm'));
-      const answer = row ? row[0].split('|').slice(3, -1).join('|').trim() : '';
-      if (!answer) blank.push(`C${i}`);
-    }
-    const filters = [...text.matchAll(/^- (.+?):\s*(.*)$/gm)]
-      .filter((m) => /sources\.md|hours per video|view target/i.test(m[1]))
-      .filter((m) => !m[2].replace(/_+/g, '').replace(/\(from [^)]*\)/i, '').trim())
-      .map((m) => m[1].replace(/`/g, ''));
-    if (!blank.length && !filters.length) { console.log('criteria.md: complete'); return; }
-    console.log(`criteria.md: incomplete. Blank: ${[...blank, ...filters.map((f) => `"${f}"`)].join(', ')}. Run the fill-criteria skill.`);
+    const c = criteriaStatus();
+    if (c.state === 'missing') { console.log('criteria.md: missing (template: .criteria.md). Run the fill-criteria skill.'); process.exit(2); }
+    if (c.state === 'complete') { console.log('criteria.md: complete'); return; }
+    console.log(`criteria.md: incomplete. Blank: ${c.blank.map((b) => (/^C\d$/.test(b) ? b : `"${b}"`)).join(', ')}. Run the fill-criteria skill.`);
     process.exit(2);
   },
 };
@@ -510,6 +563,7 @@ if (!commands[cmd]) {
   asks                          list asks and their status
   criteria                      check that the creator profile in criteria.md is filled in
   yt search "<q>" [--n 20] [--months 24] [--median] [--json|--signals]   videos ranked by outlier ratio
+  yt competition "<q>" [--n 30] [--median]  how crowded the query is: fresh supply, big channels, suggested score
   yt channel <@handle|url|UC…> [--n 30]    a channel's median views (the outlier baseline)
   suggest "<q>" [--yt] [--expand]          autocomplete suggestions (Google or YouTube)
   pageviews <Wikipedia_Title> [--months 24]   monthly Wikipedia pageviews and trend

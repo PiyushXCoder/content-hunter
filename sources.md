@@ -97,7 +97,7 @@ Four kinds of evidence, strongest first:
 | ★ Creator Insider | https://www.youtube.com/@CreatorInsider | YouTube staff explaining changes to the algorithm and Studio |
 | YouTube Creators | https://www.youtube.com/@creators | Official creator education |
 | YouTube Partner Program overview | https://support.google.com/youtube/answer/72851 | Monetization eligibility and rules |
-| Advertiser-friendly content guidelines | https://support.google.com/youtube/answer/6162278 | What gets limited ads (affects "Monetization") |
+| Advertiser-friendly content guidelines | https://support.google.com/youtube/answer/6162278 | What gets limited ads (a reason to drop a topic, or say so in the verdict) |
 | YouTube Help | https://support.google.com/youtube/ | Analytics definitions: CTR, average view duration, traffic sources |
 | Think with Google | https://www.thinkwithgoogle.com/ | Research on how audiences use YouTube |
 
@@ -109,3 +109,4 @@ For the strongest signal with the least effort:
 1. **Outliers first:** `yt search` on the niche's 10 core queries, last 24 months. Every ≥3× video is a lead; every ≥10× from a small channel is a strong one.
 2. **Then search:** `suggest --yt --expand` on the core queries, plus Trends and pageviews for the subjects that keep coming up.
 3. **Then the audience's own words:** the niche's subreddits and the comments on the outliers you found: requests and complaints.
+4. **Then check the window:** for each promising subject, `pageviews` (is it rising in the last 3 months?) and `yt competition "<query>"` (how many videos from the last 12 months, how many from big channels). Rising and thin is the target.

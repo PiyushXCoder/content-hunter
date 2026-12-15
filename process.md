@@ -51,8 +51,9 @@ Goal: **60–120 raw signals**. Don't judge them yet; just collect.
 
 ## Step 3: Gate and score (day 4)
 1. Run every topic through the **pass/fail gate** in `criteria.md`. Expect a third to a half to fail.
-2. Score the rest on the **10 weighted criteria**. About 5 minutes each; the ranking matters more than the exact numbers.
-3. Keep the **top 3–5**.
+2. For each survivor, **measure the two numbers the score leans on**: the trend (`node board/cli.mjs pageviews <Title>`: last 3 months vs the 3 before and vs last year; new autocomplete variants) and the competition (`node board/cli.mjs yt competition "<main query>"`: videos from the last 12 months, big channels in the top 10).
+3. Score them on the **9 weighted criteria**. Trend momentum and Low competition carry the most weight: the best topic is one people want more of every month that few creators have answered well. About 5 minutes each; the ranking matters more than the exact numbers.
+4. Keep the **top 3–5**. A topic that is rising *and* thin goes first, even above a slightly higher score: that window closes.
 
 **Output:** a ranked shortlist.
 

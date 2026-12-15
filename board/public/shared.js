@@ -107,6 +107,7 @@ export function md(src) {
 // so the board and the PDF always show the same sections in the same order.
 export const SECTIONS = [
   ['topic', 'The topic'],
+  ['opportunity', 'Opportunity'],
   ['packaging', 'Packaging'],
   ['demand', 'Expected views'],
   ['existing', 'Existing videos'],
@@ -131,11 +132,51 @@ export function topicFacts(p) {
     ['Summary', p.summary], ['Why now', p.why_now], ['Next step', p.next_step]].filter(([, v]) => v);
 }
 
+// ---------- opportunity: rising demand over thin supply ----------
+const rowScore = (p, ...names) => {
+  for (const n of names) {
+    const r = (p.score?.rows || []).find((x) => String(x.criterion || '').toLowerCase() === n);
+    if (r && Number.isFinite(Number(r.score))) return Number(r.score);
+  }
+  return null;
+};
+const TREND_FROM = { rising: 4, spike: 4, steady: 3, falling: 1 };
+const COMP_FROM = { empty: 5, thin: 4, open: 5, moderate: 3, contested: 3, crowded: 1 };
+
+// trend: 1–5 (5 = rising fast) · competition: 1–5 (5 = nobody has made it) · demand: weighted 1–5 index
+// of trend, outliers, search and requests. null when the topic has no evidence for it.
+export function opportunity(p) {
+  const trend = rowScore(p, 'trend momentum') ?? TREND_FROM[p.trend?.direction] ?? rowScore(p, 'shelf life');
+  const competition = rowScore(p, 'low competition') ?? COMP_FROM[p.competition?.level] ?? rowScore(p, 'gap in existing videos', 'gap') ?? COMP_FROM[p.existing?.level] ?? null;
+  const parts = [[trend, 4], [rowScore(p, 'proven demand'), 3], [rowScore(p, 'search pull'), 2], [rowScore(p, 'viewer want'), 2]].filter(([v]) => v != null);
+  const w = parts.reduce((a, [, k]) => a + k, 0);
+  const demand = w ? parts.reduce((a, [v, k]) => a + v * k, 0) / w : null;
+  return { trend, competition, demand, sweet: demand != null && competition != null && demand >= 3.6 && competition >= 4 };
+}
+export const trendLabel = (v) => (v == null ? null : v >= 4 ? 'rising' : v >= 3 ? 'steady' : 'flat');
+export const competitionLabel = (v) => (v == null ? null : v >= 5 ? 'no competition' : v >= 4 ? 'few videos' : v >= 3 ? 'some competition' : 'crowded');
+
+// The facts shown in the Opportunity section (board drawer and PDF).
+export function opportunityFacts(p) {
+  const t = p.trend || {}, c = p.competition || {};
+  const age = c.top10_median_age_days != null ? (c.top10_median_age_days >= 365 ? `${(c.top10_median_age_days / 365).toFixed(1)} years` : `${c.top10_median_age_days} days`) : null;
+  return [
+    ['Trend', [t.direction, t.summary].filter(Boolean).join(' · ')],
+    ...(t.inputs || []).map((i) => [i.name, i.value, i.source]),
+    ['Competition', [c.level, c.summary].filter(Boolean).join(' · ')],
+    ['Searched', c.query ? `"${c.query}"${c.checked ? ` on ${c.checked}` : ''}${c.results ? ` · top ${c.results} results` : ''}` : null],
+    ['New videos', c.recent_12m != null ? `${c.recent_12m} in the last 12 months${c.recent_90d != null ? ` · ${c.recent_90d} in the last 90 days` : ''}` : null],
+    ['Top 10', [c.top10_big_channels != null ? `${c.top10_big_channels} from 1M+ channels` : null, age ? `median age ${age}` : null].filter(Boolean).join(' · ')],
+    ['Breakouts', c.small_channel_outliers != null ? `${c.small_channel_outliers} small channel${c.small_channel_outliers === 1 ? '' : 's'} (<50k) at 3×+ in the top 10` : null],
+  ].filter(([, v]) => v);
+}
+
 // key -> { n: '01', title } for every section this topic has, in order.
 export function sectionIndex(p) {
   const pk = p.packaging || {};
   const has = {
     topic: topicFacts(p).length > 0,
+    opportunity: !!(p.trend || p.competition),
     packaging: !!(pk.hook || (pk.titles || []).length || (pk.thumbnails || []).length),
     demand: !!p.demand?.summary,
     existing: !!p.existing?.level,

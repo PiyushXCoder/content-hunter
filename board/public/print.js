@@ -1,5 +1,6 @@
 // Print / PDF view: /print?ids=T-001,T-003 (or no ids for every topic). &auto=1 opens the print dialog.
 import { esc, safeUrl, host, md, sectionIndex, topicFacts, fmtN, fmtRatio, ratioOf, metricLine, GATE } from '/shared.js';
+import { opportunityFacts } from '/shared.js';
 
 const params = new URLSearchParams(location.search);
 const wanted = (params.get('ids') || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -48,6 +49,8 @@ function topicPage(p) {
     ${p.verdict?.call ? `<div class="verdict verdict--${esc(p.verdict.call)}"><p class="call">${esc({ make: 'Make it', research: 'Research more', drop: 'Drop' }[p.verdict.call])}</p><div><p>${esc(p.verdict.reason || '')}</p>${p.verdict.next ? `<p><b>Next:</b> ${esc(p.verdict.next)}</p>` : ''}</div></div>` : ''}
 
     ${facts.length ? `${h('topic')}<dl class="facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+
+    ${idx.has('opportunity') ? `${h('opportunity', 'rising demand · thin supply')}<dl class="facts">${opportunityFacts(p).map(([k, v, src]) => `<dt>${esc(k)}</dt><dd>${esc(v)}${src ? ` <span class="mono muted">${esc(host(src))}</span>` : ''}</dd>`).join('')}</dl>` : ''}
 
     ${idx.has('packaging') ? `${h('packaging', 'before scripting')}
       ${pk.hook ? `<blockquote class="hook"><span class="mono muted">HOOK</span> ${esc(pk.hook)}</blockquote>` : ''}

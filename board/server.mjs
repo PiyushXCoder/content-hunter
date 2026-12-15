@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import os from 'node:os';
 import {
   ROOT, setDataDir, paths, topicFiles, normalizeTopic, inboxState, appendJsonl,
-  openBrowser, health, ACTIONS, findDuplicate, findChrome, renderPdf, exportName,
+  openBrowser, health, ACTIONS, findDuplicate, findChrome, renderPdf, exportName, criteriaStatus,
 } from './lib.mjs';
 
 const argv = process.argv.slice(2);
@@ -162,7 +162,7 @@ function state() {
     signals: signals.slice(-400),
     asks,
     runs: runsList(),
-    meta: { demo: DEMO, dataDir: path.relative(ROOT, P.dir) || '.', started: STARTED, actions: ACTIONS },
+    meta: { demo: DEMO, dataDir: path.relative(ROOT, P.dir) || '.', started: STARTED, actions: ACTIONS, criteria: criteriaStatus() },
   };
 }
 

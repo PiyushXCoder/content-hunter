@@ -17,6 +17,23 @@ The board recomputes `score.total`, the band and the best outlier ratio, so a ha
   "updated": "2026-12-13T10:00:00Z",
   "summary": "One or two sentences on what viewers want and why the existing videos miss it.",
   "why_now": "What changed recently, with a source if possible (or 'evergreen').",
+  "trend": {
+    "direction": "rising",
+    "summary": "Pageviews +41% last 3 months vs the 3 before, +60% on last year; 'sourdough flat 2026' new in autocomplete.",
+    "inputs": [ { "name": "Wikipedia pageviews, last 3 vs prior 3 months", "value": "+41%", "source": "https://wikimedia.org/api/rest_v1/..." } ]
+  },
+  "competition": {
+    "level": "thin",
+    "query": "sourdough flat",
+    "checked": "2026-12-13",
+    "recent_12m": 3,
+    "recent_90d": 0,
+    "results": 30,
+    "top10_big_channels": 1,
+    "top10_median_age_days": 1240,
+    "small_channel_outliers": 1,
+    "summary": "Top results are 3+ years old; one small channel at 31× says viewers aren't being served."
+  },
   "next_step": "The next action from process.md.",
   "gate": {
     "profile": true,
@@ -26,16 +43,15 @@ The board recomputes `score.total`, the band and the best outlier ratio, so a ha
   },
   "score": {
     "rows": [
+      { "criterion": "Trend momentum", "score": 4, "weight": 4, "reason": "Pageviews +41% last 3 months vs prior 3; 2 outliers from the last 90 days." },
       { "criterion": "Proven demand", "score": 5, "weight": 3, "reason": "4 outliers at 6–31× in the last year." },
+      { "criterion": "Low competition", "score": 4, "weight": 4, "reason": "yt competition: 3/30 results from the last 12 months, top 10 median 3.4 years old, one small channel at 31×." },
       { "criterion": "Search pull", "score": 4, "weight": 2, "reason": "11 autocomplete variants for 'sourdough flat'." },
       { "criterion": "Viewer want", "score": 4, "weight": 2, "reason": "Weekly 'why is my loaf flat' threads in r/Sourdough." },
-      { "criterion": "Gap in existing videos", "score": 3, "weight": 2, "reason": "Top results are 4+ years old and 25+ minutes." },
-      { "criterion": "My edge", "score": 1, "weight": 3, "reason": "Creator profile C1 is blank." },
-      { "criterion": "Producibility", "score": 4, "weight": 2, "reason": "..." },
-      { "criterion": "Packaging", "score": 4, "weight": 2, "reason": "..." },
-      { "criterion": "Series potential", "score": 4, "weight": 2, "reason": "..." },
-      { "criterion": "Shelf life", "score": 4, "weight": 1, "reason": "Evergreen." },
-      { "criterion": "Monetization", "score": 3, "weight": 1, "reason": "..." }
+      { "criterion": "My edge", "score": 1, "weight": 2, "reason": "Creator profile C1 is blank." },
+      { "criterion": "Producibility", "score": 4, "weight": 1, "reason": "..." },
+      { "criterion": "Packaging", "score": 4, "weight": 1, "reason": "..." },
+      { "criterion": "Shelf life", "score": 4, "weight": 1, "reason": "Rising now, evergreen afterwards." }
     ]
   },
   "evidence": [
@@ -88,6 +104,8 @@ The board recomputes `score.total`, the band and the best outlier ratio, so a ha
 
 Evidence items may also carry `"check": "verified | partial | unreachable"` and `"flag": "promotional | old | ..."` (free text).
 Score rows may carry `"confidence": "high | medium | low"`.
+
+`trend.direction` is `rising`, `spike` (sharp and probably short), `steady` or `falling`. `competition` is the output of `node board/cli.mjs yt competition "<main query>" --json` (keep the numbers, drop `top10`), plus a `summary`; `level` is `empty`, `thin`, `moderate` or `crowded`. The board places topics on its opportunity map from the "Trend momentum", "Proven demand", "Search pull", "Viewer want" and "Low competition" rows, and shows `trend` and `competition` in the drawer.
 
 Rules:
 - `status`: `new` → `researched` → `scripted` → `published`, or `killed` at any point.

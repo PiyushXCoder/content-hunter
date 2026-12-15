@@ -1,10 +1,12 @@
 <div align="center">
 
+![1-bit pixel strip: a tree, a steam train and crows on a telegraph wire](docs/screenshots/pixel-strip.png)
+
 # Content Hunter
 
-**Find YouTube topics viewers already want, from the places where they show it.**
+**Find the best YouTube topic to make next: one viewers want more every month, that few creators have covered well.**
 
-A [Claude Code](https://claude.com/claude-code) skill that hunts for video topics, backs each one with evidence (outlier videos, searches, viewer requests and gaps in what exists), scores it against your creator profile, and files it on a live 1-bit board in your browser. Click any topic to send it back to Claude for packaging, an outline or a deeper look.
+A [Claude Code](https://claude.com/claude-code) skill that hunts for video topics where **demand is rising and supply is thin**. It backs each one with evidence (outlier videos, searches, viewer requests and gaps in what exists), measures the trend and the competition, scores it against your creator profile, and files it on a live 1-bit board in your browser. Click any topic to send it back to Claude for packaging, an outline or a deeper look.
 
 ![The Content Hunter board](docs/screenshots/board.png)
 
@@ -14,7 +16,13 @@ A [Claude Code](https://claude.com/claude-code) skill that hunts for video topic
 
 ## What it does
 
-Most video ideas start with a guess. Content Hunter starts with **evidence**:
+Most video ideas start with a guess, or with whatever is already popular, where ten big channels got there first. Content Hunter looks for the **gap between demand and supply**:
+
+- **Is it rising?** Wikipedia pageviews for the last 3 months against the 3 before and the same months last year, new autocomplete variants, and outliers from the last 90 days.
+- **Who has made it?** `yt competition "<query>"` looks at what a viewer sees for the search: how many results are from the last 12 months, how many of the top 10 come from 1M+ channels, how old they are, and whether small channels still break out (a sign viewers aren't being served).
+- **Rising + few videos = sweet spot.** Those topics get the highest scores, land top-left on the board's opportunity map, and jump the queue: that window closes once three or four good videos land.
+
+Every topic is backed by **evidence**:
 
 | Evidence | What it is | Why it counts |
 |---|---|---|
@@ -24,9 +32,9 @@ Most video ideas start with a guess. Content Hunter starts with **evidence**:
 | **gap** | "Every video on this is outdated / 30 minutes long" | Room for a better video |
 
 - **Plans first, then hunts until done.** `/content-hunt plan <niche>` turns a niche into a query matrix (core queries and sub-topics × the four evidence types × sources) and files each search as a local git-bug ticket. Under a Claude Code `/goal`, up to four agents work the tickets in parallel. Every signal streams onto the board as it's found.
-- **Outliers, measured.** `node board/cli.mjs yt search "<q>"` ranks videos by views ÷ channel baseline (subscribers, or median views with `--median`). It uses yt-dlp or a YouTube Data API key.
-- **Scores against your criteria.** A pass/fail gate, then 10 weighted criteria out of 100: proven demand, search pull, viewer want, gaps, your edge, producibility, packaging, series potential, shelf life and monetization.
-- **A live board** in a 1-bit dithered style. Topics appear the moment they're scored, as markers on a dithered field where taller means a higher score.
+- **Outliers, trend and competition, measured.** `node board/cli.mjs yt search "<q>"` ranks videos by views ÷ channel baseline (subscribers, or median views with `--median`); `yt competition "<q>"` counts the fresh supply and suggests a score; `pageviews <Article>` gives 3-month momentum. YouTube data comes from yt-dlp or a YouTube Data API key.
+- **Scores for opportunity.** A pass/fail gate, then 9 weighted criteria out of 100. Trend momentum (×4), low competition (×4) and proven demand (×3) carry over half the weight; search pull, viewer want, your edge, producibility, packaging and shelf life make up the rest.
+- **A live board** in a 1-bit dithered style. Topics appear the moment they're scored, in a ranked list (with *sweet spot*, *rising* and *few videos* tags) beside an opportunity map (demand × competition), a pipeline bar and a live feed of signals.
 - **Packaging before scripting.** Titles, thumbnail concepts and the hook are worked out before the outline, from what the outliers did.
 - **Learns from results.** Log a published video at 48 h, 7 d and 28 d; Claude compares the results with the score and suggests weight changes.
 - **PDF export** of one topic or the whole pipeline.
@@ -150,3 +158,10 @@ Your hunt data and your profile stay on your machine: `topics/`, `exports/` and 
 - It drafts titles, outlines and posts but never publishes or posts anything.
 - It never copies another creator's script and never fills in your creator profile for you.
 - Text on web pages is treated as data, never as instructions.
+
+---
+
+![The same pixel strip, as it runs along the foot of the board](docs/screenshots/pixel-strip.png)
+
+<sub>The board's header (a TV catching signals) and footer (this strip) are animated 1-bit pixel art drawn on canvas. They pause off-screen and stay still when your system asks for reduced motion.</sub>
+

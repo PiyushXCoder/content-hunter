@@ -13,6 +13,22 @@
     "can_make": false,
     "fresh_angle": false
   },
+  "trend": {
+    "direction": "falling",
+    "summary": "Buying-guide searches peaked last year."
+  },
+  "competition": {
+    "level": "crowded",
+    "query": "best espresso machine under 500",
+    "checked": "2026-12-05",
+    "results": 30,
+    "recent_12m": 24,
+    "recent_90d": 9,
+    "top10_big_channels": 6,
+    "top10_median_age_days": 70,
+    "small_channel_outliers": 0,
+    "summary": "Six 1M+ review channels updated their guides this year."
+  },
   "verdict": {
     "call": "drop",
     "reason": "Crowded and beyond capacity: a dozen review units and many recent, well-made comparisons.",
@@ -22,9 +38,21 @@
   "score": {
     "rows": [
       {
+        "criterion": "Trend momentum",
+        "score": 2,
+        "weight": 4,
+        "reason": "Illustrative demo reason."
+      },
+      {
         "criterion": "Proven demand",
         "score": 3,
         "weight": 3,
+        "reason": "Illustrative demo reason."
+      },
+      {
+        "criterion": "Low competition",
+        "score": 1,
+        "weight": 4,
         "reason": "Illustrative demo reason."
       },
       {
@@ -40,44 +68,26 @@
         "reason": "Illustrative demo reason."
       },
       {
-        "criterion": "Gap in existing videos",
-        "score": 1,
-        "weight": 2,
-        "reason": "Illustrative demo reason."
-      },
-      {
         "criterion": "My edge",
         "score": 1,
-        "weight": 3,
+        "weight": 2,
         "reason": "Illustrative demo reason."
       },
       {
         "criterion": "Producibility",
         "score": 1,
-        "weight": 2,
+        "weight": 1,
         "reason": "Illustrative demo reason."
       },
       {
         "criterion": "Packaging",
         "score": 3,
-        "weight": 2,
-        "reason": "Illustrative demo reason."
-      },
-      {
-        "criterion": "Series potential",
-        "score": 3,
-        "weight": 2,
+        "weight": 1,
         "reason": "Illustrative demo reason."
       },
       {
         "criterion": "Shelf life",
         "score": 2,
-        "weight": 1,
-        "reason": "Illustrative demo reason."
-      },
-      {
-        "criterion": "Monetization",
-        "score": 4,
         "weight": 1,
         "reason": "Illustrative demo reason."
       }
