@@ -74,7 +74,7 @@ function topicPage(p) {
 
     ${p.score.rows?.length ? `${h('scorecard', 'score × weight')}
     <table class="grid"><thead><tr><th>Criterion</th><th>Score</th><th>Weight</th><th>Why</th></tr></thead><tbody>
-      ${p.score.rows.map((r) => `<tr><td class="crit">${esc(r.criterion)}${r.confidence ? ` <span class="mono muted">${esc(r.confidence)}</span>` : ''}</td><td>${pips(r.score)}</td><td class="mono">×${r.weight} = ${r.weighted}</td><td class="why">${esc(r.reason || '')}</td></tr>`).join('')}
+      ${p.score.rows.map((r) => `<tr><td class="crit">${esc(r.criterion)}${r.confidence ? ` <span class="mono muted">${esc(r.confidence)}</span>` : ''}</td><td>${pips(r.score)}</td><td class="mono">×${r.weight} = ${r.weighted}</td><td class="why">${r.capped ? `<b>Capped from ${r.claimed}: ${esc(r.capped)}.</b> ` : ''}${esc(r.reason || '')}</td></tr>`).join('')}
       <tr class="total"><td>Total</td><td></td><td colspan="2">${p.score.total ?? '—'} / 100 · ${esc(p.score.band)}</td></tr>
     </tbody></table>` : ''}
 

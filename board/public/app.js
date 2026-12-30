@@ -66,9 +66,11 @@ function askLabel(a, pos = queuePos()) {
 const tag = (t, label = t) => `<span class="tag tag--${esc(t)}"><i></i>${esc(label)}</span>`;
 const ratioBadge = (r) => (r == null ? '' : `<span class="ratio ${r >= 10 ? 'ratio--hot' : ''}" title="best outlier: views ÷ channel baseline">${esc(fmtRatio(r))}</span>`);
 function bestQuote(p) {
-  const outl = p.evidence.filter((e) => e.type === 'outlier').sort((a, b) => (ratioOf(b.metrics) ?? 0) - (ratioOf(a.metrics) ?? 0))[0];
+  const outl = p.evidence.filter((e) => e.type === 'outlier' && (e.fit ? e.fit === 'direct' : !e.flag)).sort((a, b) => (ratioOf(b.metrics) ?? 0) - (ratioOf(a.metrics) ?? 0))[0];
   return (outl || p.evidence.find((e) => e.type === 'request') || p.evidence[0] || {}).quote || p.summary || '';
 }
+// A "make" from the hunt is only a guess until the topic has been pre-checked.
+const verdictLabel = (p) => (p.score.provisional && p.verdict.call === 'make' ? 'Looks good · check first' : VERDICT_LABEL[p.verdict.call] || p.verdict.call);
 const asksFor = (id) => S.asks.filter((a) => a.topicId === id);
 
 // ---------- data ----------
@@ -147,7 +149,7 @@ function recordHTML(p, i) {
       <h3 class="record__title">${esc(p.title)}</h3>
       <div class="record__line">${p.viewer ? `<span>${esc(p.viewer)}</span>` : ''}${p.format ? `<span class="fmt">${esc(p.format)}</span>` : ''}<span class="status status--${esc(p.status)}">${esc(p.status)}</span>${p.niche ? `<span class="micro">${esc(p.niche)}</span>` : ''}</div>
       ${bestQuote(p) ? `<p class="record__quote">${esc(bestQuote(p))}</p>` : ''}
-      <div class="record__chips">${oppChips(p)}${ratioBadge(p.bestRatio)}${p.verdict?.call ? `<span class="tag tag--verdict-${esc(p.verdict.call)}">${esc(VERDICT_LABEL[p.verdict.call] || p.verdict.call)}</span>` : ''}${chips}<span class="sources">${p.sourceCount} source${p.sourceCount === 1 ? '' : 's'} · ${esc(ago(p.updated || p.created || p._mtime))}</span>${asking}</div>
+      <div class="record__chips">${p.score.provisional ? '<span class="opp opp--provisional" title="Not pre-checked: nobody has looked for reasons against it yet">unchecked</span>' : ''}${oppChips(p)}${ratioBadge(p.bestRatio)}${p.verdict?.call ? `<span class="tag tag--verdict-${esc(p.score.provisional && p.verdict.call === 'make' ? 'research' : p.verdict.call)}">${esc(verdictLabel(p))}</span>` : ''}${chips}<span class="sources">${p.sourceCount} source${p.sourceCount === 1 ? '' : 's'} · ${esc(ago(p.updated || p.created || p._mtime))}</span>${asking}</div>
     </div>
     <div class="score band--${esc(p.score.band)}">
       <span class="score__num">${total == null ? '—' : total}<small>/100</small></span>
@@ -327,11 +329,11 @@ function drawerHTML(p) {
       <h2 class="drawer__title">${esc(p.title)}</h2>
       <div class="drawer__sub">
         <span class="score band--${esc(p.score.band)}"><span class="score__num">${p.score.total ?? '—'}<small>/100</small></span><span class="score__band">${esc(p.score.band)}</span></span>
-        ${ratioBadge(p.bestRatio)}${counts}
+        ${p.score.provisional ? '<span class="opp opp--provisional">unchecked</span>' : ''}${ratioBadge(p.bestRatio)}${counts}
       </div>
     </header>
     ${p.verdict?.call ? `<div class="verdict verdict--${esc(p.verdict.call)}">
-      <div class="verdict__call"><span class="micro">Verdict</span><b>${esc(VERDICT_LABEL[p.verdict.call] || p.verdict.call)}</b>${p.verdict.at ? `<span class="micro">${esc(ago(p.verdict.at))}</span>` : ''}</div>
+      <div class="verdict__call"><span class="micro">Verdict</span><b>${esc(verdictLabel(p))}</b>${p.verdict.at ? `<span class="micro">${esc(ago(p.verdict.at))}</span>` : ''}</div>
       <div class="verdict__body"><p>${esc(p.verdict.reason || '')}</p>${p.verdict.next ? `<p class="verdict__next"><span class="micro">Next</span>${esc(p.verdict.next)}</p>` : ''}</div>
     </div>` : ''}
 
@@ -368,11 +370,11 @@ function drawerHTML(p) {
     ${sec('evidence', `${p.sourceCount} source${p.sourceCount === 1 ? '' : 's'}`, `<ul class="evidence">${p.evidence.map((e) => `<li class="ev--${esc(EVIDENCE.includes(e.type) ? e.type : 'request')}"><div class="ev__body">
         <blockquote>“${esc(e.quote)}”</blockquote>
         ${metricLine(e.metrics) ? `<p class="metrics">${esc(metricLine(e.metrics))}</p>` : ''}
-        <div class="src">${tag(EVIDENCE.includes(e.type) ? e.type : 'request')}${e.check ? `<span class="check check--${esc(e.check)}">${esc(e.check)}</span>` : ''}${e.flag ? `<span class="check check--flag">${esc(e.flag)}</span>` : ''}${e.org ? `<span>${esc(e.org)}</span>` : ''}${e.who ? `<span>${esc(e.who)}</span>` : ''}${e.date ? `<span>${esc(e.date)}</span>` : ''}${safeUrl(e.url) ? link(e.url, `${host(e.url)} ↗`) : ''}</div>
+        <div class="src">${tag(EVIDENCE.includes(e.type) ? e.type : 'request')}${e.check ? `<span class="check check--${esc(e.check)}">${esc(e.check)}</span>` : ''}${e.fit && e.fit !== 'direct' ? `<span class="check check--flag">${esc(e.fit)}: not counted</span>` : ''}${e.flag ? `<span class="check check--flag">${esc(e.flag)}</span>` : ''}${e.org ? `<span>${esc(e.org)}</span>` : ''}${e.who ? `<span>${esc(e.who)}</span>` : ''}${e.date ? `<span>${esc(e.date)}</span>` : ''}${safeUrl(e.url) ? link(e.url, `${host(e.url)} ↗`) : ''}</div>
       </div></li>`).join('') || '<li><div class="ev__body">No evidence recorded.</div></li>'}</ul>`)}
 
     ${sec('scorecard', 'score × weight', `<table class="grid"><thead><tr><th>Criterion</th><th>Score</th><th>Wt</th><th>Why</th></tr></thead><tbody>
-        ${rows.map((r) => `<tr><td class="crit">${esc(r.criterion)}${r.confidence ? `<span class="conf conf--${esc(r.confidence)}" title="confidence">${esc(r.confidence)}</span>` : ''}</td><td>${pips(r.score)}</td><td class="w">×${r.weight} = ${r.weighted}</td><td class="why">${esc(r.reason || '')}</td></tr>`).join('')}
+        ${rows.map((r) => `<tr><td class="crit">${esc(r.criterion)}${r.confidence ? `<span class="conf conf--${esc(r.confidence)}" title="confidence">${esc(r.confidence)}</span>` : ''}</td><td>${pips(r.score)}</td><td class="w">×${r.weight} = ${r.weighted}</td><td class="why">${r.capped ? `<b>Capped from ${r.claimed}: ${esc(r.capped)}.</b> ` : ''}${esc(r.reason || '')}</td></tr>`).join('')}
         </tbody><tfoot><tr><td>Total</td><td></td><td colspan="2">${p.score.total ?? '—'} / 100 · ${esc(p.score.band)}</td></tr></tfoot></table>`)}
 
     ${sec('gate', '', gateHTML(p.gate))}

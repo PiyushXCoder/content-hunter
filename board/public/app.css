@@ -217,6 +217,7 @@ button:disabled { cursor: not-allowed; color: var(--ink-faint); background: var(
 .opp--comp-mid::before { content: "◐"; }
 .opp--comp-high { background: linear-gradient(var(--paper-bright), var(--paper-bright)) 6px 0 / 100% 100% no-repeat, var(--paper-bright) var(--d-dense); padding-left: 12px; }
 .opp--comp-high::before { content: "●"; }
+.opp--provisional { border-style: dashed; color: var(--ink-muted); }
 .dsec h3 .opp { margin-left: 6px; }
 
 /* pipeline: one stacked bar, patterns per status */

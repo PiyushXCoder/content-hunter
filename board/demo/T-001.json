@@ -187,7 +187,9 @@
         "ratio": 29.9,
         "ratio_basis": "median",
         "age_days": 140
-      }
+      },
+      "check": "verified",
+      "fit": "direct"
     },
     {
       "quote": "espresso sour or bitter · espresso sour fix · espresso sour taste · espresso sour how to fix",

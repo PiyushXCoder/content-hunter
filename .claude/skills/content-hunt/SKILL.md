@@ -139,7 +139,7 @@ Ticket bodies follow the templates in `schema.md`. **Tickets never leave this ma
 
 1. **Creator profile.** Use Part 1 of `criteria.md`, already checked above. Its derived filters say which `sources.md` sections to search first, the hours budget per video, and the view target. If the user went ahead with an incomplete profile and C2, C3, C4 or C8 are blank, ask for the niche, the viewer (C3), the format (C4) and any hard no's (C8). Use the answers for this hunt only (never write them into `criteria.md`) and note that the profile is incomplete.
 2. **Run name**: `<YYYY-MM-DD>-<niche-slug>`. Check `node board/cli.mjs hunt <run>` prints `state: planning`; if the name is taken, add `-2`.
-3. **Build the search plan** with the method in "Searching in depth" below: vocabulary, query matrix, one search ticket per worthwhile cell. Aim for 12–25 search tickets covering all four evidence types, with outlier tickets first.
+3. **Build the search plan** with the method in "Searching in depth" below: vocabulary, query matrix, one search ticket per worthwhile cell. Aim for 12–25 search tickets covering all four evidence types, with outlier tickets first. **At least a third are breakout tickets** (see "Searching in depth"), so the hunt starts from what is rising and not only from the niche's textbook headings.
 4. **Create the tickets**: the hunt ticket first (body: niche, filters used, vocabulary, the query matrix as a table, stop rules), then each search ticket (body: exact queries, CLI commands or API URLs, filters, signal target, what counts as a strong hit).
 5. **Hand over.** Start the board. Show the plan in a short table (ticket id, source, evidence type), then give the user the line to paste, filled in:
 
@@ -154,6 +154,8 @@ Ticket bodies follow the templates in `schema.md`. **Tickets never leave this ma
 ## Searching in depth
 
 **1. Vocabulary first.** From the niche and the profile, list: the **core queries** (what a viewer types: "how to…", "X vs Y", "X explained", "best X for Y", "X for beginners", "X mistakes"), the **sub-topics and named things** (tools, products, techniques, people, places), the **viewers** (beginner, switcher, pro, parent, student…), and **5–10 channels** in the niche (large and small).
+
+**Breakout tickets** start from what is already moving, then ask whether it fits the niche: the last 90–180 days of each niche channel (which video beat its median by 3×?), broad niche queries with `yt search --months 6 --median`, and `sources.md` section 5 (what's new). Name topics from what these turn up. A list built only from a book's or course's chapters gives steady, well-covered topics.
 
 **2. Query matrix.** Sources × evidence types:
 
@@ -180,7 +182,7 @@ Every hunt covers all four evidence types.
 | Stack Exchange | `https://api.stackexchange.com/2.3/search/advanced?q=<q>&site=<site>&sort=votes` |
 | Trends | Google Trends pages often block fetching; use the "rising" queries if they load, else skip and say so. |
 
-**4. Keep only strong hits.** Outliers: ratio ≥ 3, last 2 years, real views (not a 200-view video on a 20-subscriber channel: require ≥ 10k views unless the niche is tiny). Requests and gaps: engagement (likes, upvotes, replies) and a specific ask. Skip vague one-liners, spam and the channel owner's own replies.
+**4. Keep only strong hits.** Outliers: ratio ≥ 3, last 2 years, real views (not a 200-view video on a 20-subscriber channel: require ≥ 10k views unless the niche is tiny). Requests and gaps: engagement (likes, upvotes, replies) and a specific ask. Open an outlier before sending it: the video itself must be about the topic. Mark company talks, founder interviews and hits that belong to the channel's format with a `"flag"`. Skip vague one-liners, spam and the channel owner's own replies.
 
 **5. Snowball, with limits.** From a strong hit, follow: the outlier channel's other overperformers, the outlier's comment section, related autocomplete branches, and new sub-topics that keep coming up. At most 1 snowball ticket per search ticket and at most 10 per hunt, never a snowball of a snowball.
 
@@ -215,15 +217,22 @@ Don't stop early or ask the user to confirm between tickets: the goal is the use
 ## Mode: collect
 
 1. **Group.** Read the run file back (`topics/runs/<run>.jsonl`). Merge signals that point at the same viewer desire into 12–25 groups. A group found in **3 or more evidence types** is a strong signal.
-2. **Gate, score and file, one topic at a time**, in order of apparent strength:
-   1. Apply the gate from `criteria.md`. Use `null` for gate items only the user can judge.
-   2. Measure before scoring: `pageviews` (and autocomplete variants) for Trend momentum, and `yt competition "<the main query>" --json` for Low competition; save both into `trend` and `competition`. Score the 9 criteria, each with a one-line reason pointing at evidence. Without a measured trend, "Trend momentum" is at most 3; without a `yt competition` run, "Low competition" is at most 3. Use the suggested competition score as a starting point and adjust it after looking at the top results (an old video that is excellent still blocks). Score "My edge" only from the creator profile (1 if C1 is blank, with a note). Without an outlier, "Proven demand" is at most 3.
-   3. Set `format` (long, short, series or live) from the evidence and the profile (C4), and write a first `angle`.
-   4. If it passes the gate and scores 55 or more: get an id with `next-id`, **write `topics/T-<nnn>-<slug>.json` immediately** (schema.md), then create its topic ticket: `ticket new --kind topic --run <run> --title "T-007: <title>" --label T-007 --label make|pipeline` with the body template from `schema.md`.
-   5. Otherwise add one line to `topics/killed.md` with the reason.
-3. `node board/cli.mjs validate`, and fix any errors.
-4. **Close the hunt**: `ticket done <hunt-id>` with the summary (topics filed with scores, groups killed, signals by evidence type, sources that blocked). Then run `node board/cli.mjs hunt <run>`: it prints `state: done`, which ends the goal.
-5. **Report** in the chat: the board URL; a table of the topics filed (id, topic, format, score, best outlier ratio, strongest evidence link); the strongest evidence for each topic scoring 75+; what blocked the hunt; the next step from `process.md` (usually: package the top topic).
+2. **Gate and measure.** Apply the gate from `criteria.md` to each group (`null` for items only the user can judge). For each survivor measure the trend (`pageviews`, autocomplete variants) and the competition (`yt competition "<the main query>" --json`), and save both into `trend` and `competition`. Then rank the survivors with a rough total. This total only decides who gets pre-checked; don't file or report it.
+3. **Pre-check the top 8–10**, one fresh subagent per topic, at most 4 at a time. Give it the topic, the viewer, the angle, the evidence URLs, the measured numbers, C1, C4 and C5, and the hard rules. **Don't give it the rough total or say you like the topic.** Brief: "Try to rule this topic out in about 10 minutes, then report what you found, for and against." It returns findings and writes no files:
+   1. **Is each outlier about this topic?** Open the top 3 (description, chapters, comments). Give every evidence item a `check` and a `fit`: `direct`, `adjacent` (a neighbouring subject, or the views came from the channel's format), `promotional` (a company or founder talking about their own product) or `off`. If the direct ones don't hold up, look once more with `yt search --months 24 --median`.
+   2. **Is the trend real?** Compare the last 3 months with the same months last year and with a baseline article for the field. A rebound from a seasonal low is `steady`. For news-driven topics, check whether anyone still talks about it this month.
+   3. **Has someone just made it?** Search the angle itself, not only the topic, including uploads from the last 30 days.
+   4. **Can it be made in the C4 hours?** Name the hardest thing to show on screen and what it needs.
+   5. **Expected views in 28 days** for this channel, starting from the measured median (`yt channel <the user's handle>`), not a best video.
+   6. **The strongest reason not to make it**, in one sentence with a source.
+4. **Score and file the survivors.** Score the 9 criteria from the pre-check's findings, each with a one-line reason pointing at evidence, within the evidence caps in `criteria.md` (the board enforces them). Score "My edge" only from the creator profile (1 if C1 is blank, with a note). Set `format`, a first `angle`, and `precheck` (schema.md). Then:
+   - Passes the gate and scores 55 or more: get an id with `next-id`, **write `topics/T-<nnn>-<slug>.json` immediately**, then create its topic ticket: `ticket new --kind topic --run <run> --title "T-007: <title>" --label T-007 --label make|pipeline` with the body template from `schema.md`.
+   - Otherwise add one line to `topics/killed.md` with the reason.
+   - Groups that weren't pre-checked go to `topics/killed.md` as "not pre-checked", so a later hunt can pick them up. Don't file them.
+5. **Too few good ones?** If fewer than 3 topics score 75 or more, pre-check the next 5 groups. If that isn't enough either, say so plainly in the report and suggest which neighbouring niche looked stronger. Never loosen a score to fill the list.
+6. `node board/cli.mjs validate`. Fix any errors, and lower any score it lists as capped (the reason must match the number).
+7. **Close the hunt**: `ticket done <hunt-id>` with the summary (topics filed with scores, groups killed, how many failed the pre-check and why, signals by evidence type, sources that blocked). Then run `node board/cli.mjs hunt <run>`: it prints `state: done`, which ends the goal.
+8. **Report** in the chat: the board URL; a table of the topics filed (id, topic, format, score, expected views against the view target, strongest evidence link, strongest reason against); the strongest evidence for each topic scoring 75+; what blocked the hunt; the next step from `process.md` (usually: package the top topic).
 
 ---
 
@@ -252,7 +261,7 @@ For each request:
    - `audit`: run the `research` mode's existing-videos audit below, and write `existing`.
    - `package`: run the `package` mode below.
    - `outline`: run the `outline` mode below.
-   - `challenge`: make the strongest honest case against the topic (saturation, a recent definitive video, a fading trend, a mismatch with the profile), then re-score.
+   - `challenge`: make the strongest honest case against the topic (saturation, a recent definitive video, a fading trend, a mismatch with the profile), then re-score. If the topic is unchecked, do the full pre-check (Mode: collect, step 3) and write `precheck`.
    - `ask`: answer the user's question.
 3. If the work changes the score, status, gate, evidence, packaging or outline, rewrite the topic file with the changes.
 4. If the topic has a topic ticket (`ticket list --kind topic --label T-007`), add a one-line comment: what was done and the new score or verdict.
@@ -286,6 +295,7 @@ The goal is a decision, not a longer note: after an investigation the user shoul
    - `partial`: the page loads but the words are only partly there, or joined with "…"
    - `unreachable`: the page blocks, is private or is gone
    - `failed`: the page loads and the words are not there. Remove failed items from `evidence` and list them in the note.
+   Also set each item's `fit` (`direct`, `adjacent`, `promotional` or `off`); only `direct` items count towards the score.
    Flag sources that are promotional (a channel promoting its own course in the comments) or older than 2 years, in the item's `flag` field.
 2. **Pin down the viewer.** Describe them as a person in a situation, not a demographic: what they know, what just happened, what they'll do after watching. Record the **trigger** (the moment they search or click: "first loaf came out flat", "boss asked for a dashboard by Friday").
 3. **Demand and momentum.** Gather the numbers: outlier views and ratios (and how many are from the last 90 days), autocomplete variants (new ones with a year or version name are a rising sign), Trends direction, `pageviews` momentum (last 3 months vs prior 3 and vs last year), request counts and their dates. Each with a source. Write `trend` with a direction: `rising`, `spike`, `steady` or `falling`.
@@ -294,7 +304,7 @@ The goal is a decision, not a longer note: after an investigation the user shoul
 6. **Counter-evidence.** Actively look for reasons not to make it: a definitive recent video, a trend already past its peak (Trends or pageviews falling), a topic YouTube limits ads on, viewers saying they're tired of it. Quote what you find. If you find none after a real search, say what you searched.
 7. **Fresh evidence.** Fill the weakest evidence type, outliers first if there are none. Add at least 3 new items from at least 2 different source types, preferably from the last 12 months. Send them to the live feed with `cli signal` as well.
 8. **Angle and packaging.** From the gaps and the creator's edge (C1), write the `angle` (one sentence: what this video does that the others don't). Draft 3 titles and 1 hook into `packaging` if it's empty (full packaging is its own action).
-9. **Re-score.** Review all 9 rows. For each row, keep or change the score with a reason that cites evidence, and set `confidence` (`high`: several verified sources; `medium`: one good source or indirect evidence; `low`: assumption). Record the old and new totals in the note.
+9. **Re-score.** Review all 9 rows. For each row, keep or change the score with a reason that cites evidence, and set `confidence` (`high`: several verified sources; `medium`: one good source or indirect evidence; `low`: assumption). Record the old and new totals in the note. Move a row in either direction, and only for something this investigation found, not because you're being stricter than the hunt was. If the total moves by 10 or more, add a line `Missed by the pre-check: <what, and which check should have caught it>` to the note.
 10. **Open questions and verdict.** The 3–5 questions only the creator (or a quick audience poll) can answer. Then the verdict: `make` (rising or strong demand, thin competition, and an angle the creator can deliver; say how long the window looks), `research` (promising, but a named gap such as demand, competition or producibility must be closed first) or `drop`, with a one-paragraph reason and the single most useful next action.
 
 **Write the results** into the topic file (rewrite the whole file as valid JSON; see schema.md): `evidence` (with `check` and `flag`), `viewer`, `trigger`, `angle`, `demand`, `existing`, `packaging`, `open_questions`, `verdict`, the score rows with `confidence`, and `status: "researched"` if it was `new`. Run `validate`.

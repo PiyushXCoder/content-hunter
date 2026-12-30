@@ -121,7 +121,9 @@
         "ratio": 7.1,
         "ratio_basis": "subs",
         "age_days": 200
-      }
+      },
+      "check": "verified",
+      "fit": "direct"
     },
     {
       "quote": "What is the point of single dosing? Genuinely asking.",

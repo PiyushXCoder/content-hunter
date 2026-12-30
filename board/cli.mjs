@@ -6,7 +6,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import {
   ROOT, setDataDir, paths, readJSON, writeJSONAtomic, readJsonl, appendJsonl, topicFiles,
   findTopicFile, nextTopicId, validateTopic, inboxState, openBrowser, health, ACTIONS, EVIDENCE_TYPES,
-  staleAsks, queuePositions, findChrome, renderPdf, exportName, criteriaStatus,
+  staleAsks, queuePositions, findChrome, renderPdf, exportName, criteriaStatus, normalizeTopic,
 } from './lib.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -328,7 +328,14 @@ const commands = {
     const files = positional.length ? positional : topicFiles(P.dir).map((f) => path.join(P.dir, f));
     let bad = 0;
     for (const f of files) {
-      const errs = validateTopic(readJSON(f), f);
+      const raw = readJSON(f);
+      const errs = validateTopic(raw, f);
+      if (raw && !errs.length) {
+        // Not errors: the board already applies the caps. Shown so the file and its reasons can be fixed.
+        const { id, score } = normalizeTopic(raw, path.basename(f));
+        for (const r of score.rows.filter((x) => x.capped)) console.log(`! ${id} ${r.criterion}: ${r.claimed} counts as ${r.score} (${r.capped})`);
+        if (score.provisional) console.log(`! ${id} is provisional: no pre-check, so it can't be "make" (score ${score.total})`);
+      }
       if (errs.length) { bad++; console.log(`✗ ${rel(path.resolve(f))}\n  - ${errs.join('\n  - ')}`); }
     }
     console.log(bad ? `${bad} file(s) with problems` : `✓ ${files.length} topic file(s) valid`);

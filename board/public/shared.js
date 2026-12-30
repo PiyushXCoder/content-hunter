@@ -129,7 +129,8 @@ export const GATE = [
 
 export function topicFacts(p) {
   return [['Viewer', p.viewer], ['When they look', p.trigger], ['Niche', p.niche], ['Format', p.format], ['Angle', p.angle],
-    ['Summary', p.summary], ['Why now', p.why_now], ['Next step', p.next_step]].filter(([, v]) => v);
+    ['Summary', p.summary], ['Why now', p.why_now], ['Case against', p.precheck?.against],
+    ['Expected views', p.precheck?.expected_views != null ? `≈ ${fmtN(p.precheck.expected_views)} in 28 days (pre-check)` : null], ['Next step', p.next_step]].filter(([, v]) => v);
 }
 
 // ---------- opportunity: rising demand over thin supply ----------

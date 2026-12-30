@@ -102,7 +102,9 @@
         "ratio": 7.4,
         "ratio_basis": "subs",
         "age_days": 420
-      }
+      },
+      "check": "verified",
+      "fit": "direct"
     },
     {
       "quote": "Do I really need to descale if I use filtered water?",
@@ -116,5 +118,10 @@
       }
     }
   ],
-  "notes": []
+  "notes": [],
+  "precheck": {
+    "at": "2026-12-11T10:00:00Z",
+    "against": "Needs a neglected machine to open on camera, which may take weeks to find.",
+    "expected_views": 9000
+  }
 }

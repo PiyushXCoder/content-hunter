@@ -53,9 +53,10 @@ Goal: **60–120 raw signals**. Don't judge them yet; just collect.
 1. Run every topic through the **pass/fail gate** in `criteria.md`. Expect a third to a half to fail.
 2. For each survivor, **measure the two numbers the score leans on**: the trend (`node board/cli.mjs pageviews <Title>`: last 3 months vs the 3 before and vs last year; new autocomplete variants) and the competition (`node board/cli.mjs yt competition "<main query>"`: videos from the last 12 months, big channels in the top 10).
 3. Score them on the **9 weighted criteria**. Trend momentum and Low competition carry the most weight: the best topic is one people want more of every month that few creators have answered well. About 5 minutes each; the ranking matters more than the exact numbers.
-4. Keep the **top 3–5**. A topic that is rising *and* thin goes first, even above a slightly higher score: that window closes.
+4. **Pre-check the top 8–10 before filing them.** Someone who hasn't seen the score opens the main outliers (is the video really about this topic?), looks for the best existing video and for the strongest reason not to make it, checks the hours, and estimates the views. About 10 minutes each. Then finish the score within the evidence caps in `criteria.md`. Expect several to fail here: that is cheaper than finding out in Step 4.
+5. Keep the **top 3–5**. A topic that is rising *and* thin goes first, even above a slightly higher score: that window closes.
 
-**Output:** a ranked shortlist.
+**Output:** a ranked, pre-checked shortlist.
 
 ---
 
@@ -65,7 +66,7 @@ For each topic:
 - **Pin down the viewer and the moment.** Who searches this, and what just happened to them? ("just got a sourdough starter and the first loaf failed")
 - **Estimate the views.** Use the outliers and search numbers to make one transparent estimate, with each input marked *measured* or *assumed*.
 - **Find your angle.** What can you say or show that the top videos don't? Your edge (C1) usually lives here.
-- **Re-score.** Scores usually drop, and that is fine.
+- **Re-score.** After a pre-check, a score should move only on something new. A drop of 10 or more means the pre-check missed something: write down what, so the next hunt checks for it.
 
 **Output:** a one-page brief per topic.
 

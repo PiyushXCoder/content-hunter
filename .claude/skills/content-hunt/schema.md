@@ -71,6 +71,16 @@ The board recomputes `score.total`, the band and the best outlier ratio, so a ha
 
 `metrics` is optional and free-form, but use these names so the board can show them: `views`, `subs`, `channel_median`, `ratio` (views ÷ baseline), `ratio_basis` (`median` or `subs`), `age_days`, `views_per_day`, `duration_s`, `likes`, `upvotes`, `comments`, `monthly` (pageviews or searches per month). If `ratio` is missing the board computes it from `views` and `channel_median` (or `subs`).
 
+`fit` says whether an evidence item speaks for *this* topic: `direct`, `adjacent` (a neighbouring subject, or the views came from the channel's format), `promotional` or `off`. Without `fit`, a flagged item doesn't count. Only `check: "verified"` outliers that count can lift "Proven demand" above 3.
+
+`precheck` is written by `collect` before a topic is filed. A `new` topic without it shows as "unchecked" and can't be in the `make` band:
+
+```json
+{ "precheck": { "at": "2026-12-13T11:00:00Z", "against": "The strongest reason not to make it, with its source.", "expected_views": 650 } }
+```
+
+The board caps scores its evidence doesn't support (criteria.md, "Evidence caps") and shows the reason; `validate` prints them as `!` lines.
+
 ## Fields added by research, packaging, outlining and logging (all optional)
 
 ```json
@@ -102,7 +112,7 @@ The board recomputes `score.total`, the band and the best outlier ratio, so a ha
 }
 ```
 
-Evidence items may also carry `"check": "verified | partial | unreachable"` and `"flag": "promotional | old | ..."` (free text).
+Evidence items may also carry `"check": "verified | partial | unreachable"`, `"fit"` (above) and `"flag": "promotional | old | ..."` (free text).
 Score rows may carry `"confidence": "high | medium | low"`.
 
 `trend.direction` is `rising`, `spike` (sharp and probably short), `steady` or `falling`. `competition` is the output of `node board/cli.mjs yt competition "<main query>" --json` (keep the numbers, drop `top10`), plus a `summary`; `level` is `empty`, `thin`, `moderate` or `crowded`. The board places topics on its opportunity map from the "Trend momentum", "Proven demand", "Search pull", "Viewer want" and "Low competition" rows, and shows `trend` and `competition` in the drawer.

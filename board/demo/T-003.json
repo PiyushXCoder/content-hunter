@@ -127,7 +127,9 @@
         "ratio": 14.8,
         "ratio_basis": "subs",
         "age_days": 60
-      }
+      },
+      "check": "verified",
+      "fit": "direct"
     },
     {
       "quote": "how to steam milk · how to steam milk for latte art · how to steam milk without a wand",

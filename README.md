@@ -33,6 +33,7 @@ Every topic is backed by **evidence**:
 
 - **Plans first, then hunts until done.** `/content-hunt plan <niche>` turns a niche into a query matrix (core queries and sub-topics × the four evidence types × sources) and files each search as a local git-bug ticket. Under a Claude Code `/goal`, up to four agents work the tickets in parallel. Every signal streams onto the board as it's found.
 - **Outliers, trend and competition, measured.** `node board/cli.mjs yt search "<q>"` ranks videos by views ÷ channel baseline (subscribers, or median views with `--median`); `yt competition "<q>"` counts the fresh supply and suggests a score; `pageviews <Article>` gives 3-month momentum. YouTube data comes from yt-dlp or a YouTube Data API key.
+- **Pre-checks before filing.** A fresh agent that hasn't seen the score tries to rule each shortlisted topic out: is the outlier really about this topic, is the trend real, has someone just made it, does it fit your hours? Scores are capped by the evidence behind them, so an unverified hit can't carry a topic to the top.
 - **Scores for opportunity.** A pass/fail gate, then 9 weighted criteria out of 100. Trend momentum (×4), low competition (×4) and proven demand (×3) carry over half the weight; search pull, viewer want, your edge, producibility, packaging and shelf life make up the rest.
 - **A live board** in a 1-bit dithered style. Topics appear the moment they're scored, in a ranked list (with *sweet spot*, *rising* and *few videos* tags) beside an opportunity map (demand × competition), a pipeline bar and a live feed of signals.
 - **Packaging before scripting.** Titles, thumbnail concepts and the hook are worked out before the outline, from what the outliers did.
@@ -66,7 +67,7 @@ To look around first with sample data:
 node board/cli.mjs start --demo
 ```
 
-> **Before your first real hunt,** run `/fill-criteria`. Claude asks about your edge, niche, viewer, capacity, channel and goals, and writes your answers to `criteria.md` (git-ignored, copied from the template [`.criteria.md`](.criteria.md)). "My edge" is weighted ×3 and scores 1 until you say what it is.
+> **Before your first real hunt,** run `/fill-criteria`. Claude asks about your edge, niche, viewer, capacity, channel and goals, and writes your answers to `criteria.md` (git-ignored, copied from the template [`.criteria.md`](.criteria.md)). "My edge" is weighted ×2 and scores 1 until you say what it is.
 
 ## Ask Claude from the board
 

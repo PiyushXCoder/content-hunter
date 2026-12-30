@@ -103,7 +103,9 @@
         "ratio": 6.8,
         "ratio_basis": "subs",
         "age_days": 300
-      }
+      },
+      "check": "verified",
+      "fit": "direct"
     },
     {
       "quote": "Is the $100 grinder good enough or am I wasting money?",

@@ -119,6 +119,62 @@ export function outlierRatio(m) {
   return Math.round((views / base) * 10) / 10;
 }
 
+// ---------- Evidence caps ----------
+// A score can't be higher than its evidence supports (criteria.md, Part 3 "Evidence caps"). The hunt
+// tends to score the hopeful reading of a signal; without caps the first honest look (Investigate
+// deeper) is what brings the score down.
+export const EVIDENCE_FITS = ['direct', 'adjacent', 'promotional', 'off'];
+const MAX_AGE_DAYS = 730;
+const MIN_OUTLIER_VIEWS = 10000;
+
+// Does this item speak for this topic? Files without `fit` fall back to: nobody flagged a problem with it.
+export const countsForTopic = (e) => (e.fit ? e.fit === 'direct' : !e.flag);
+
+// Age is read against the day the topic was last checked, so a score doesn't drift as the file gets older.
+function ageAt(e, ref) {
+  const t = Date.parse(e.date);
+  return Number.isFinite(t) && Number.isFinite(ref) ? (ref - t) / 86400000 : null;
+}
+
+export function provenOutliers(topic) {
+  const ref = refDate(topic);
+  return (topic.evidence || []).filter((e) => {
+    const age = ageAt(e, ref);
+    return e.type === 'outlier' && e.check === 'verified' && countsForTopic(e)
+      && (outlierRatio(e.metrics) ?? 0) >= 3 && Number(e.metrics?.views) >= MIN_OUTLIER_VIEWS
+      && age != null && age <= MAX_AGE_DAYS;
+  });
+}
+const refDate = (t) => Date.parse(t.precheck?.at || t.verdict?.at || t.updated || t.created || new Date().toISOString());
+
+// Highest score each criterion may have, with the reason. Criteria that aren't listed have no cap.
+export function evidenceCaps(topic) {
+  const caps = {};
+  const n = provenOutliers(topic).length;
+  if (n < 2) caps['proven demand'] = { max: n ? 4 : 3, why: `${n || 'no'} verified on-topic outlier${n ? '' : 's'} (≥3×, 10k+ views, last 2 years)` };
+
+  const dir = topic.trend?.direction;
+  const inputs = (topic.trend?.inputs || []).filter((i) => i.source).length;
+  if (dir === 'falling') caps['trend momentum'] = { max: 2, why: 'measured trend is falling' };
+  else if (dir !== 'rising') caps['trend momentum'] = { max: 3, why: dir ? `measured trend is ${dir}, not rising` : 'no measured trend' };
+  else if (inputs < 2) caps['trend momentum'] = { max: inputs ? 4 : 3, why: `rising, but backed by ${inputs || 'no'} sourced measurement${inputs === 1 ? '' : 's'}` };
+
+  const c = topic.competition;
+  if (!c?.checked) caps['low competition'] = { max: 3, why: 'no yt competition run' };
+  else if (c.suggested_score >= 1 && c.suggested_score < 5) caps['low competition'] = { max: c.suggested_score, why: `yt competition suggests ${c.suggested_score}` };
+
+  const ref = refDate(topic);
+  const asks = (topic.evidence || []).filter((e) => {
+    const age = ageAt(e, ref);
+    return ['request', 'gap'].includes(e.type) && (e.fit ? e.fit === 'direct' : true) && age != null && age <= MAX_AGE_DAYS;
+  }).length;
+  if (asks < 2) caps['viewer want'] = { max: 4, why: `${asks || 'no'} dated ask${asks === 1 ? '' : 's'} from the last 2 years` };
+  return caps;
+}
+
+// Filed straight from the hunt, with nobody having argued against it yet.
+export const isProvisional = (t) => (t.status || 'new') === 'new' && !t.precheck;
+
 // Fill defaults and recompute derived fields so the page never trusts a hand-typed total.
 export function normalizeTopic(raw, file) {
   const p = { ...raw };
@@ -131,10 +187,13 @@ export function normalizeTopic(raw, file) {
   p.gate = p.gate && typeof p.gate === 'object' ? p.gate : {};
   const score = p.score && typeof p.score === 'object' ? { ...p.score } : {};
   const rows = Array.isArray(score.rows) ? score.rows : [];
+  const caps = evidenceCaps(p);
   score.rows = rows.map((r) => {
     const weight = Number(r.weight ?? WEIGHTS[String(r.criterion || '').toLowerCase()] ?? 1);
-    const s = Math.max(0, Math.min(5, Number(r.score) || 0));
-    return { ...r, score: s, weight, weighted: s * weight };
+    const claimed = Math.max(0, Math.min(5, Number(r.score) || 0));
+    const cap = caps[String(r.criterion || '').toLowerCase()];
+    const s = cap ? Math.min(claimed, cap.max) : claimed;
+    return { ...r, score: s, weight, weighted: s * weight, ...(s < claimed ? { claimed, capped: cap.why } : {}) };
   });
   if (score.rows.length) {
     const maxPossible = score.rows.reduce((a, r) => a + r.weight * 5, 0);
@@ -143,13 +202,15 @@ export function normalizeTopic(raw, file) {
   } else if (typeof score.total !== 'number') {
     score.total = null;
   }
+  score.provisional = score.total != null && isProvisional(p);
   score.band = band(score.total);
+  if (score.provisional && score.band === 'make') score.band = 'pipeline'; // "make" needs a pre-check
   p.score = score;
   const counts = Object.fromEntries(EVIDENCE_TYPES.map((t) => [t, 0]));
   for (const e of p.evidence) if (counts[e.type] != null) counts[e.type]++;
   p.evidenceCounts = counts;
   p.sourceCount = new Set(p.evidence.map((e) => e.url).filter(Boolean)).size;
-  const ratios = p.evidence.map((e) => outlierRatio(e.metrics)).filter((x) => x != null);
+  const ratios = p.evidence.filter(countsForTopic).map((e) => outlierRatio(e.metrics)).filter((x) => x != null);
   p.bestRatio = ratios.length ? Math.max(...ratios) : null;
   p._file = file;
   return p;
@@ -169,6 +230,7 @@ export function validateTopic(raw, file) {
     if (!e.quote) errs.push(`evidence[${i}] missing quote`);
     if (e.type && !EVIDENCE_TYPES.includes(e.type)) errs.push(`evidence[${i}].type must be one of ${EVIDENCE_TYPES.join(', ')}`);
     if (e.check && !['verified', 'partial', 'unreachable'].includes(e.check)) errs.push(`evidence[${i}].check must be verified, partial or unreachable`);
+    if (e.fit && !EVIDENCE_FITS.includes(e.fit)) errs.push(`evidence[${i}].fit must be one of ${EVIDENCE_FITS.join(', ')}`);
     if (e.metrics != null && typeof e.metrics !== 'object') errs.push(`evidence[${i}].metrics must be an object`);
   });
   (raw.score?.rows || []).forEach((r, i) => {
@@ -177,6 +239,11 @@ export function validateTopic(raw, file) {
     if (!r.reason) errs.push(`score.rows[${i}] (${r.criterion}) needs a reason`);
     if (r.confidence && !['high', 'medium', 'low'].includes(r.confidence)) errs.push(`score.rows[${i}].confidence must be high, medium or low`);
   });
+  if (raw.precheck) {
+    if (!Number.isFinite(Date.parse(raw.precheck.at))) errs.push('precheck.at must be a date');
+    if (!raw.precheck.against) errs.push('precheck.against is missing: the strongest reason not to make it');
+    if (!Number.isFinite(raw.precheck.expected_views)) errs.push('precheck.expected_views must be a number');
+  }
   if (raw.verdict && !['make', 'research', 'drop'].includes(raw.verdict.call)) errs.push('verdict.call must be make, research or drop');
   if (raw.existing && !['open', 'contested', 'crowded'].includes(raw.existing.level)) errs.push('existing.level must be open, contested or crowded');
   (raw.existing?.videos || []).forEach((v, i) => { if (!v.title || !v.url) errs.push(`existing.videos[${i}] needs title and url`); });
