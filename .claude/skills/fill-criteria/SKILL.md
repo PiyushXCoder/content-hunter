@@ -5,7 +5,7 @@ description: Fill in or update the creator profile in criteria.md (questions C1�
 
 # Fill Criteria
 
-Interview the user and write their answers into the creator profile (Part 1) of `criteria.md`. The content-hunt skill uses those answers to choose sources, run the gate and score "My edge" (weighted ×3).
+Interview the user and write their answers into the creator profile (Part 1) of `criteria.md`. The content-hunt skill uses those answers to choose sources, run the gate and score "My edge" (weighted ×2).
 
 Files:
 - `.criteria.md`: the template, kept in git. **Never edit it** while filling in a profile.

@@ -112,7 +112,9 @@ async function searchVideos(q, n, months) {
     }));
   }
   if (hasYtDlp()) {
-    return ytdlpJsonLines(['--dump-json', `ytsearch${n}:${q}`]).map((v) => ({
+    // Ask only for the fields we use: the full --dump-json (with every format) can pass 64 MB per search.
+    const fields = 'id,title,webpage_url,channel,uploader,channel_id,channel_url,view_count,channel_follower_count,upload_date,duration,comment_count';
+    return ytdlpJsonLines(['--print', `%(.{${fields}})j`, `ytsearch${n}:${q}`]).map((v) => ({
       title: v.title, url: v.webpage_url || `https://www.youtube.com/watch?v=${v.id}`, channel: v.channel || v.uploader,
       channel_id: v.channel_id, channel_url: v.channel_url, views: v.view_count ?? null, subs: v.channel_follower_count ?? null,
       published: ytdlpDate(v.upload_date), duration_s: v.duration ?? null, comments: v.comment_count ?? null,
@@ -190,6 +192,11 @@ function competition(rows) {
   else if (big + mid >= 5) { score -= 1; why.push(`${big + mid} of the top 10 are 100k+ channels`); }
   if (m.top10_median_age_days != null && m.top10_median_age_days > 730) why.push(`top 10 are old (median ${Math.round(m.top10_median_age_days / 365 * 10) / 10} years)`);
   else if (m.top10_median_age_days != null && m.top10_median_age_days < 180) { score -= 1; why.push(`top 10 are fresh (median ${m.top10_median_age_days} days)`); }
+  // A strong, recent video is a wall whatever the channel size (e.g. 250k views on a 500k channel last quarter).
+  const walls = top10.filter((v) => v.age_days != null && v.age_days <= 365 && (v.views ?? 0) >= 50000);
+  m.top10_recent_strong = walls.length;
+  if (walls.length >= 2) { score -= 2; why.push(`${walls.length} videos in the top 10 from the last 12 months with 50k+ views`); }
+  else if (walls.length === 1) { score -= 1; why.push(`1 video in the top 10 from the last 12 months with 50k+ views (${walls[0].channel})`); }
   if (smallWinners.length) { score += 1; why.push(`${smallWinners.length} small channel(s) under 50k subs at 3×+ in the top 10: viewers aren't being served`); }
   m.suggested_score = Math.max(1, Math.min(5, score));
   m.level = m.suggested_score >= 5 ? 'empty' : m.suggested_score >= 4 ? 'thin' : m.suggested_score >= 3 ? 'moderate' : 'crowded';
@@ -407,7 +414,7 @@ const commands = {
         console.log(`yt competition "${q}" · top ${rows.length} results by relevance · checked ${c.checked}`);
         console.log(`supply   last 90 days: ${c.recent_90d} · last 12 months: ${c.recent_12m} · top-10 median age: ${c.top10_median_age_days ?? '—'} days`);
         console.log(`who      top 10: ${c.top10_big_channels} channels at 1M+ subs, ${c.top10_mid_channels} at 100k–1M · top-10 median views: ${fmtN(c.top10_median_views)}`);
-        console.log(`signals  small channels (<50k) at 3×+ in top 10: ${c.small_channel_outliers} · outliers from the last 90 days: ${c.recent_outliers_90d}`);
+        console.log(`signals  small channels (<50k) at 3×+ in top 10: ${c.small_channel_outliers} · outliers from the last 90 days: ${c.recent_outliers_90d} · recent 50k+ videos in top 10: ${c.top10_recent_strong}`);
         console.log(`→ Low competition: ${c.suggested_score}/5 (${c.level}) · ${c.why.join('; ')}`);
         console.log(['age', 'views', 'subs', 'ratio', 'channel', 'title'].join('\t'));
         for (const v of rows.slice(0, 10)) console.log([v.age_days ? `${v.age_days}d` : '—', fmtN(v.views), fmtN(v.subs), v.ratio ?? '—', oneLine(v.channel, 28), oneLine(v.title, 70)].join('\t'));
